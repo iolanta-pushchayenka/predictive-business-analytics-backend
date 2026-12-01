@@ -10,5 +10,5 @@ const openApiDocument = YAML.parse(openApiContent);
 
 // Register the Swagger UI documentation route.
 export function setupSwagger(app) {
-  app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
+    app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
 }

@@ -11,20 +11,20 @@ export const app = express();
 
 // Trust the reverse proxy when running on Render.
 if (process.env.NODE_ENV === "production") {
-  app.set("trust proxy", 1);
+    app.set("trust proxy", 1);
 }
 
 // Allow requests from the deployed and local React frontend.
 const allowedOrigins = [
-  process.env.FRONTEND_URL,
-  "http://localhost:5173",
-  "http://localhost:4173",
+    process.env.FRONTEND_URL,
+    "http://localhost:5173",
+    "http://localhost:4173"
 ].filter(Boolean);
 
 app.use(
-  cors({
-    origin: allowedOrigins,
-  }),
+    cors({
+        origin: allowedOrigins
+    })
 );
 
 // Allow larger JSON payloads only for analysis endpoints.

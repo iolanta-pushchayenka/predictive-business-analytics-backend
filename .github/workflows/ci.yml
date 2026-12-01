@@ -1,0 +1,111 @@
+name: Backend CI
+
+# Run CI automatically and allow manual execution.
+on:
+    push:
+    pull_request:
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    # Job 1: Check code quality and dependency security.
+    code-checks:
+        name: Code Checks
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v6
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: "22"
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Run ESLint
+              run: npm run lint -- --max-warnings 0
+
+            - name: Check Prettier formatting
+              run: npm run format:check
+
+            - name: Audit dependencies
+              run: npm audit --audit-level=high
+
+    # Job 2: Run backend unit and integration tests.
+    tests:
+        name: Unit and Integration Tests
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v6
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: "22"
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Run tests
+              run: npm test
+
+    # Job 3: Validate and package the backend application.
+    build:
+        name: Build and Package
+        runs-on: ubuntu-latest
+        needs: [code-checks, tests]
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v6
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: "22"
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm ci
+
+            # Validate JavaScript syntax without starting the server.
+            - name: Check server syntax
+              run: |
+                  node --check server.js
+                  find src models config migrations seeders -type f \
+                    \( -name '*.js' -o -name '*.cjs' \) \
+                    -print0 | xargs -0 -r -n1 node --check
+
+            # Package tracked application files, excluding secrets and node_modules.
+            - name: Package backend
+              run: |
+                  git archive --format=tar HEAD \
+                    server.js \
+                    src \
+                    models \
+                    config \
+                    migrations \
+                    seeders \
+                    package.json \
+                    package-lock.json \
+                    | gzip > backend-package.tar.gz
+
+                  tar -tzf backend-package.tar.gz
+
+            # Store the package as a downloadable GitHub Actions artifact.
+            - name: Upload backend artifact
+              uses: actions/upload-artifact@v6
+              with:
+                  name: backend-package
+                  path: backend-package.tar.gz
+                  if-no-files-found: error
+                  retention-days: 7
