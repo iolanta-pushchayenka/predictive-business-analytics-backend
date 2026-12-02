@@ -8,10 +8,10 @@ const router = Router();
 
 // POST /api/analyses/validate — protected server-side validation.
 router.post(
-  "/validate",
-  requireAuth,
-  validateAnalysisRequest,
-  validateAnalysis,
+    "/validate",
+    requireAuth,
+    validateAnalysisRequest,
+    validateAnalysis
 );
 
 // POST /api/analyses/eda — protected server-side EDA.
