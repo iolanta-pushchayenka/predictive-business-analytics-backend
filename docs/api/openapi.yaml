@@ -3,395 +3,845 @@ openapi: 3.1.0
 
 # General API information
 info:
-  title: Predictive Business Analytics API
-  version: 1.0.0
-  description: >
-    REST API for the Predictive Business Analytics web platform.
-    The current implementation provides user registration,
-    authentication, profile retrieval, and a health check.
+    title: Predictive Business Analytics API
+    version: 1.0.0
+    description: >
+        REST API for the Predictive Business Analytics web platform.
+        The current implementation provides user registration, authentication,
+        profile retrieval, health checks, dataset validation, exploratory data
+        analysis (EDA), and sales forecasting.
 
 # Available API servers
 servers:
-  - url: https://predictive-business-analytics-backend.onrender.com
-    description: Production server (Render)
+    - url: https://predictive-business-analytics-backend.onrender.com
+      description: Production server (Render)
 
-  - url: http://localhost:3000
-    description: Local development server
+    - url: http://localhost:3000
+      description: Local development server
 
 # Endpoint categories
 tags:
-  - name: Health
-    description: API availability checks
+    - name: Health
+      description: API availability checks
 
-  - name: Authentication
-    description: User registration, login, and authentication
+    - name: Authentication
+      description: User registration, login, and authentication
+
+    - name: Analytics
+      description: Authenticated server-side dataset validation, EDA, and forecasting
 
 # API endpoints
 paths:
-  /api/health:
-    get:
-      tags:
-        - Health
-      security: []
-      summary: Check API availability
-      description: >
-        Returns the current HTTP application status.
-        This endpoint does not check database connectivity.
-      operationId: getHealth
-      responses:
-        "200":
-          description: API is responding successfully
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HealthResponse"
-              example:
-                status: ok
+    /api/health:
+        get:
+            tags:
+                - Health
+            security: []
+            summary: Check API availability
+            description: >
+                Returns the current HTTP application status.
+                This endpoint does not check database connectivity.
+            operationId: getHealth
+            responses:
+                "200":
+                    description: API is responding successfully
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/HealthResponse"
+                            example:
+                                status: ok
 
-        "400":
-          description: >
-            Malformed JSON request body rejected by the global
-            JSON parser before reaching the health endpoint.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                "400":
+                    description: >
+                        Malformed JSON request body rejected by the global
+                        JSON parser before reaching the health endpoint.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
 
-        "413":
-          description: JSON request body exceeds the configured size limit
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-              example:
-                error: request entity too large
+                "413":
+                    description: JSON request body exceeds the configured size limit
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                            example:
+                                error: request entity too large
 
-        "415":
-          description: Unsupported JSON encoding or charset
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                "415":
+                    description: Unsupported JSON encoding or charset
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
 
-  /api/auth/register:
-    post:
-      tags:
-        - Authentication
-      summary: Register a new user
-      description: >
-        Creates a new user account, securely hashes the password
-        using Argon2id, and returns the user profile and a JWT.
-        This endpoint does not require authentication.
-        Requests are subject to rate limiting.
-      operationId: registerUser
-      security: []
+    /api/auth/register:
+        post:
+            tags:
+                - Authentication
+            summary: Register a new user
+            description: >
+                Creates a new user account, securely hashes the password
+                using Argon2id, and returns the user profile and a JWT.
+                This endpoint does not require authentication.
+                Requests are subject to rate limiting.
+            operationId: registerUser
+            security: []
 
-      requestBody:
-        required: true
-        description: User registration credentials
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CredentialsRequest"
-            example:
-              email: user@example.com
-              password: ExamplePass123!
+            requestBody:
+                required: true
+                description: User registration credentials
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/CredentialsRequest"
+                        example:
+                            email: user@example.com
+                            password: ExamplePass123!
 
-      responses:
-        "201":
-          description: User registered successfully
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AuthResponse"
-              example:
-                user:
-                  id: 00000000-0000-4000-8000-000000000001
-                  email: user@example.com
-                token: "<JWT>"
+            responses:
+                "201":
+                    description: User registered successfully
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/AuthResponse"
+                            example:
+                                user:
+                                    id: 00000000-0000-4000-8000-000000000001
+                                    email: user@example.com
+                                token: "<JWT>"
 
-        "400":
-          description: Invalid registration data
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-              example:
-                error: Invalid registration data
+                "400":
+                    description: Invalid registration data
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                            example:
+                                error: Invalid registration data
 
-        "409":
-          description: Email is already registered
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-              example:
-                error: Email is already registered
+                "409":
+                    description: Email is already registered
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                            example:
+                                error: Email is already registered
 
-        "429":
-          description: >
-            Authentication rate limit exceeded.
-            Registration and login share a limit of
-            20 requests per IP within 15 minutes.
-          headers:
-            Retry-After:
-              description: Seconds until the rate limit resets
-              schema:
-                type: integer
-                minimum: 0
-            RateLimit:
-              description: Current rate limit information
-              schema:
-                type: string
-            RateLimit-Policy:
-              description: Applied rate limiting policy
-              schema:
-                type: string
-          content:
-            text/html:
-              schema:
-                type: string
-              example: Too many requests, please try again later.
+                "429":
+                    description: >
+                        Authentication rate limit exceeded.
+                        Registration and login share a limit of
+                        20 requests per IP within 15 minutes.
+                    headers:
+                        Retry-After:
+                            description: Seconds until the rate limit resets
+                            schema:
+                                type: integer
+                                minimum: 0
+                        RateLimit:
+                            description: Current rate limit information
+                            schema:
+                                type: string
+                        RateLimit-Policy:
+                            description: Applied rate limiting policy
+                            schema:
+                                type: string
+                    content:
+                        text/html:
+                            schema:
+                                type: string
+                            example: Too many requests, please try again later.
 
-        "500":
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-              example:
-                error: Internal server error
+                "500":
+                    description: Internal server error
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                            example:
+                                error: Internal server error
 
-  /api/auth/login:
-    post:
-      tags:
-        - Authentication
-      summary: Log in an existing user
-      description: >
-        Authenticates a user with their email and password.
-        If the credentials are valid, returns the user profile
-        and a JWT access token. This endpoint is public
-        and subject to rate limiting.
-      operationId: loginUser
-      security: []
+    /api/auth/login:
+        post:
+            tags:
+                - Authentication
+            summary: Log in an existing user
+            description: >
+                Authenticates a user with their email and password.
+                If the credentials are valid, returns the user profile
+                and a JWT access token. This endpoint is public
+                and subject to rate limiting.
+            operationId: loginUser
+            security: []
 
-      requestBody:
-        required: true
-        description: User login credentials
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CredentialsRequest"
-            example:
-              email: user@example.com
-              password: ExamplePass123!
+            requestBody:
+                required: true
+                description: User login credentials
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/CredentialsRequest"
+                        example:
+                            email: user@example.com
+                            password: ExamplePass123!
 
-      responses:
-        "200":
-          description: User logged in successfully
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AuthResponse"
-              example:
-                user:
-                  id: "00000000-0000-4000-8000-000000000001"
-                  email: user@example.com
-                token: "<JWT>"
+            responses:
+                "200":
+                    description: User logged in successfully
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/AuthResponse"
+                            example:
+                                user:
+                                    id: "00000000-0000-4000-8000-000000000001"
+                                    email: user@example.com
+                                token: "<JWT>"
 
-        "400":
-          description: Invalid login data
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-              example:
-                error: Invalid login data
+                "400":
+                    description: Invalid login data
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                            example:
+                                error: Invalid login data
 
-        "401":
-          description: Invalid email or password
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-              example:
-                error: Invalid email or password
+                "401":
+                    description: Invalid email or password
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                            example:
+                                error: Invalid email or password
 
-        "429":
-          description: Too many requests
-          content:
-            text/html:
-              schema:
-                type: string
-              example: Too many requests, please try again later.
+                "429":
+                    description: Too many requests
+                    content:
+                        text/html:
+                            schema:
+                                type: string
+                            example: Too many requests, please try again later.
 
-        "500":
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-              example:
-                error: Internal server error
+                "500":
+                    description: Internal server error
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                            example:
+                                error: Internal server error
 
-  /api/auth/me:
-    get:
-      tags:
-        - Authentication
-      summary: Get current user profile
-      description: >
-        Returns the profile of the currently authenticated user.
-        Requires a valid JWT access token in the Authorization header.
-        The user is identified by the sub claim in the token.
-      operationId: getCurrentUser
-      security:
-        - bearerAuth: []
+    /api/auth/me:
+        get:
+            tags:
+                - Authentication
+            summary: Get current user profile
+            description: >
+                Returns the profile of the currently authenticated user.
+                Requires a valid JWT access token in the Authorization header.
+                The user is identified by the sub claim in the token.
+            operationId: getCurrentUser
+            security:
+                - bearerAuth: []
 
-      responses:
-        "200":
-          description: Current user profile retrieved successfully
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PublicUser"
-              example:
-                id: "00000000-0000-4000-8000-000000000001"
-                email: user@example.com
+            responses:
+                "200":
+                    description: Current user profile retrieved successfully
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/PublicUser"
+                            example:
+                                id: "00000000-0000-4000-8000-000000000001"
+                                email: user@example.com
 
-        "401":
-          description: >
-            Authentication token is missing, invalid, expired,
-            or the associated user no longer exists.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-              examples:
-                missingToken:
-                  summary: Missing authentication token
-                  value:
-                    error: Authentication token is required
-                invalidToken:
-                  summary: Invalid authentication token
-                  value:
-                    error: Invalid authentication token
-                expiredToken:
-                  summary: Invalid or expired authentication token
-                  value:
-                    error: Invalid or expired authentication token
-                userNotFound:
-                  summary: User no longer exists
-                  value:
-                    error: User no longer exists
+                "401":
+                    description: >
+                        Authentication token is missing, invalid, expired,
+                        or the associated user no longer exists.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                            examples:
+                                missingToken:
+                                    summary: Missing authentication token
+                                    value:
+                                        error: Authentication token is required
+                                invalidToken:
+                                    summary: Invalid authentication token
+                                    value:
+                                        error: Invalid authentication token
+                                expiredToken:
+                                    summary: Invalid or expired authentication token
+                                    value:
+                                        error: Invalid or expired authentication token
+                                userNotFound:
+                                    summary: User no longer exists
+                                    value:
+                                        error: User no longer exists
 
-        "500":
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-              example:
-                error: Internal server error
+                "500":
+                    description: Internal server error
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                            example:
+                                error: Internal server error
+
+    # Analytical endpoints (shared request schema)
+    /api/analyses/validate:
+        post:
+            tags:
+                - Analytics
+            summary: Validate and prepare a dataset
+            description: >
+                Validates a parsed CSV dataset using the shared analytics-core
+                preparation pipeline. Returns quality and validation results and
+                computation time. Does not persist the input CSV.
+            operationId: validateAnalysis
+            security:
+                - bearerAuth: []
+            requestBody:
+                required: true
+                description: >
+                    Parsed CSV rows, original column names, selected mapping,
+                    and parsing formats.
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/AnalysisRequest"
+                        example:
+                            columns:
+                                - Date
+                                - Sales
+                            rows:
+                                - Date: "2026-01-01"
+                                  Sales: "120.50"
+                                - Date: "2026-01-02"
+                                  Sales: "130.00"
+                            mapping:
+                                date: Date
+                                amount: Sales
+                            formats:
+                                date: YMD_DASH
+                                amount: dot
+                                twoDigitYearCentury: 2000
+            responses:
+                "200":
+                    description: Prepared dataset and validation information
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ValidationResponse"
+                "400":
+                    description: >
+                        Invalid request structure, CSV rows, column mapping,
+                        or format settings.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                "401":
+                    description: Missing or invalid Bearer JWT
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                "413":
+                    description: >
+                        Dataset exceeds 50,000 rows or 100 columns,
+                        or request body exceeds 10 MB.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                "500":
+                    description: Unexpected server error
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+
+    /api/analyses/eda:
+        post:
+            tags:
+                - Analytics
+            summary: Calculate exploratory data analysis
+            description: >
+                Validates and prepares the dataset, then calculates exploratory
+                data analysis using analytics-core. Returns EDA output,
+                data-quality information, and computation timings.
+            operationId: calculateEdaAnalysis
+            security:
+                - bearerAuth: []
+            requestBody:
+                required: true
+                description: >
+                    Parsed CSV rows, original column names, selected mapping,
+                    and parsing formats.
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/AnalysisRequest"
+                        example:
+                            columns:
+                                - Date
+                                - Sales
+                            rows:
+                                - Date: "2026-01-01"
+                                  Sales: "120.50"
+                                - Date: "2026-01-02"
+                                  Sales: "130.00"
+                            mapping:
+                                date: Date
+                                amount: Sales
+                            formats:
+                                date: YMD_DASH
+                                amount: dot
+                                twoDigitYearCentury: 2000
+            responses:
+                "200":
+                    description: EDA results and data-quality information
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/EdaResponse"
+                "400":
+                    description: >
+                        Invalid request structure, CSV rows, column mapping,
+                        or format settings.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                "401":
+                    description: Missing or invalid Bearer JWT
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                "413":
+                    description: >
+                        Dataset exceeds 50,000 rows or 100 columns,
+                        or request body exceeds 10 MB.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                "500":
+                    description: Unexpected server error
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+
+    /api/analyses/forecast:
+        post:
+            tags:
+                - Analytics
+            summary: Forecast sales revenue
+            description: >
+                Validates and prepares the dataset, selects eligible daily sales
+                records, and calculates sales forecasts using analytics-core.
+                The eligible calendar span may not exceed 1827 days.
+                Insufficient or unusable history returns HTTP 422.
+            operationId: forecastAnalysis
+            security:
+                - bearerAuth: []
+            requestBody:
+                required: true
+                description: >
+                    Parsed CSV rows, original column names, selected mapping,
+                    and parsing formats.
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/AnalysisRequest"
+                        example:
+                            columns:
+                                - Date
+                                - Sales
+                            rows:
+                                - Date: "2026-01-01"
+                                  Sales: "120.50"
+                                - Date: "2026-01-02"
+                                  Sales: "130.00"
+                            mapping:
+                                date: Date
+                                amount: Sales
+                            formats:
+                                date: YMD_DASH
+                                amount: dot
+                                twoDigitYearCentury: 2000
+            responses:
+                "200":
+                    description: >
+                        Sales forecasts, evaluation results,
+                        and data-quality information.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ForecastResponse"
+                "400":
+                    description: >
+                        Invalid request structure, CSV rows, column mapping,
+                        or format settings.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                "401":
+                    description: Missing or invalid Bearer JWT
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                "413":
+                    description: >
+                        Dataset exceeds 50,000 rows or 100 columns,
+                        or request body exceeds 10 MB.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                "422":
+                    description: >
+                        Insufficient or unusable sales history,
+                        including a calendar span over 1827 days.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                "500":
+                    description: Unexpected server error
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
 
 # Reusable data models
 components:
-  schemas:
-    HealthResponse:
-      type: object
-      description: Health check response
-      required:
-        - status
-      properties:
-        status:
-          type: string
-          const: ok
-          description: Current HTTP application status
-          examples:
-            - ok
+    schemas:
+        HealthResponse:
+            type: object
+            description: Health check response
+            required:
+                - status
+            properties:
+                status:
+                    type: string
+                    const: ok
+                    description: Current HTTP application status
+                    examples:
+                        - ok
 
-    CredentialsRequest:
-      type: object
-      description: Credentials required for registration and login
-      required:
-        - email
-        - password
-      properties:
-        email:
-          type: string
-          format: email
-          description: >
-            User email address. Valid emails are converted to
-            lowercase. Surrounding whitespace is not accepted.
-          examples:
-            - user@example.com
+        CredentialsRequest:
+            type: object
+            description: Credentials required for registration and login
+            required:
+                - email
+                - password
+            properties:
+                email:
+                    type: string
+                    format: email
+                    description: >
+                        User email address. Valid emails are converted to
+                        lowercase. Surrounding whitespace is not accepted.
+                    examples:
+                        - user@example.com
 
-        password:
-          type: string
-          format: password
-          minLength: 8
-          maxLength: 128
-          writeOnly: true
-          description: User password, between 8 and 128 characters
-          examples:
-            - ExamplePass123!
+                password:
+                    type: string
+                    format: password
+                    minLength: 8
+                    maxLength: 128
+                    writeOnly: true
+                    description: User password, between 8 and 128 characters
+                    examples:
+                        - ExamplePass123!
 
-    PublicUser:
-      type: object
-      description: Public user information without password data
-      required:
-        - id
-        - email
-      properties:
-        id:
-          type: string
-          format: uuid
-          description: Unique user identifier
-          examples:
-            - 00000000-0000-4000-8000-000000000001
+        PublicUser:
+            type: object
+            description: Public user information without password data
+            required:
+                - id
+                - email
+            properties:
+                id:
+                    type: string
+                    format: uuid
+                    description: Unique user identifier
+                    examples:
+                        - 00000000-0000-4000-8000-000000000001
 
-        email:
-          type: string
-          format: email
-          description: Registered user email address
-          examples:
-            - user@example.com
+                email:
+                    type: string
+                    format: email
+                    description: Registered user email address
+                    examples:
+                        - user@example.com
 
-    AuthResponse:
-      type: object
-      description: Successful authentication response
-      required:
-        - user
-        - token
-      properties:
-        user:
-          $ref: "#/components/schemas/PublicUser"
+        AuthResponse:
+            type: object
+            description: Successful authentication response
+            required:
+                - user
+                - token
+            properties:
+                user:
+                    $ref: "#/components/schemas/PublicUser"
 
-        token:
-          type: string
-          description: JWT access token used for authenticated requests
-          examples:
-            - "<JWT>"
+                token:
+                    type: string
+                    description: JWT access token used for authenticated requests
+                    examples:
+                        - "<JWT>"
 
-    ErrorResponse:
-      type: object
-      description: Standard JSON error response
-      required:
-        - error
-      properties:
-        error:
-          type: string
-          description: Error message returned by the API
-          examples:
-            - Invalid registration data
+        ErrorResponse:
+            type: object
+            description: Standard JSON error response
+            required:
+                - error
+            properties:
+                error:
+                    type: string
+                    description: Error message returned by the API
+                    examples:
+                        - Invalid registration data
 
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-      description: >
-        JWT access token returned after successful registration
-        or login. Include the token in the Authorization header
-        using the Bearer authentication scheme.
-        Tokens are signed using HS256 and expire after the
-        configured lifetime (2 hours by default).
+        AnalysisRequest:
+            type: object
+            description: >
+                The parsed CSV payload shared by validation, EDA, and forecasting.
+                Rows and columns must be nonempty; the server rejects additional
+                row keys, duplicate column names, and unsupported formats.
+            required:
+                - rows
+                - columns
+                - mapping
+                - formats
+            properties:
+                rows:
+                    type: array
+                    description: >
+                        CSV records keyed by names included in columns;
+                        each value is a string, finite number, or null.
+                        Maximum 50,000 rows.
+                    minItems: 1
+                    maxItems: 50000
+                    items:
+                        type: object
+                        additionalProperties:
+                            oneOf:
+                                - type: string
+                                - type: number
+                                - type: "null"
+
+                columns:
+                    type: array
+                    description: >
+                        Unique, nonblank original CSV column names.
+                        Maximum 100 columns.
+                    minItems: 1
+                    maxItems: 100
+                    uniqueItems: true
+                    items:
+                        type: string
+                        minLength: 1
+
+                mapping:
+                    type: object
+                    description: >
+                        Mapping of business fields to existing CSV columns.
+                        date and amount are required; other supported fields
+                        are optional. Values must reference distinct existing
+                        column names.
+                    required:
+                        - date
+                        - amount
+                    properties:
+                        date:
+                            type: string
+                        amount:
+                            type: string
+                        customerId:
+                            type: string
+                        orderId:
+                            type: string
+                        category:
+                            type: string
+
+                formats:
+                    type: object
+                    description: Selected normalization settings.
+                    required:
+                        - date
+                        - amount
+                    properties:
+                        date:
+                            type: string
+                            enum:
+                                - DMY_SLASH
+                                - MDY_SLASH
+                                - YMD_DASH
+                                - DMY_DOT
+                                - YMD_SLASH
+
+                        amount:
+                            type: string
+                            enum:
+                                - dot
+                                - us
+                                - eu-dot
+                                - eu-space
+                                - comma
+
+                        twoDigitYearCentury:
+                            type: integer
+                            minimum: 0
+                            maximum: 9900
+                            multipleOf: 100
+                            default: 2000
+
+        DataQuality:
+            type: object
+            description: >
+                Diagnostics returned by the shared data preparation library.
+                Nested structures are owned by analytics-core and are not
+                enumerated here.
+            properties:
+                report:
+                    description: report information from dataset preparation
+                issues:
+                    description: issues information from dataset preparation
+                outlierAnalysis:
+                    description: outlierAnalysis information from dataset preparation
+                analysisEligibility:
+                    description: analysisEligibility information from dataset preparation
+                integrity:
+                    description: integrity information from dataset preparation
+            additionalProperties: true
+
+        ValidationResponse:
+            type: object
+            description: >
+                The shared data preparation result and measured computation time.
+                The nested result structure is produced by analytics-core.
+            required:
+                - result
+                - metrics
+            properties:
+                result:
+                    type: object
+                    description: >
+                        Validated and normalized dataset, diagnostics, and analysis
+                        eligibility as produced by analytics-core.
+                    additionalProperties: true
+
+                metrics:
+                    type: object
+                    required:
+                        - computationMs
+                    properties:
+                        computationMs:
+                            type: number
+                            minimum: 0
+                            description: Elapsed dataset preparation time in milliseconds
+
+        EdaResponse:
+            type: object
+            required:
+                - eda
+                - dataQuality
+                - metrics
+            properties:
+                eda:
+                    type: object
+                    description: >
+                        EDA statistics and visualisation data produced by
+                        analytics-core; nested schema not yet fully specified.
+                    additionalProperties: true
+
+                dataQuality:
+                    $ref: "#/components/schemas/DataQuality"
+
+                metrics:
+                    type: object
+                    required:
+                        - preparationMs
+                        - edaMs
+                        - totalMs
+                    properties:
+                        preparationMs:
+                            type: number
+                            minimum: 0
+                            description: Elapsed time in milliseconds
+                        edaMs:
+                            type: number
+                            minimum: 0
+                            description: Elapsed time in milliseconds
+                        totalMs:
+                            type: number
+                            minimum: 0
+                            description: Elapsed time in milliseconds
+
+        ForecastResponse:
+            type: object
+            required:
+                - forecast
+                - dataQuality
+                - metrics
+            properties:
+                forecast:
+                    type: object
+                    description: >
+                        Seven-day predictions, training/validation/test evaluation,
+                        and model details produced by analytics-core.
+                        Nested fields must be checked against a concrete response
+                        before treating them as stable contractual properties.
+                    additionalProperties: true
+
+                dataQuality:
+                    $ref: "#/components/schemas/DataQuality"
+
+                metrics:
+                    type: object
+                    required:
+                        - preparationMs
+                        - forecastMs
+                        - totalMs
+                    properties:
+                        preparationMs:
+                            type: number
+                            minimum: 0
+                            description: Elapsed time in milliseconds
+                        forecastMs:
+                            type: number
+                            minimum: 0
+                            description: Elapsed time in milliseconds
+                        totalMs:
+                            type: number
+                            minimum: 0
+                            description: Elapsed time in milliseconds
+
+    securitySchemes:
+        bearerAuth:
+            type: http
+            scheme: bearer
+            bearerFormat: JWT
+            description: >
+                JWT access token returned after successful registration
+                or login. Include the token in the Authorization header
+                using the Bearer authentication scheme.
+                Tokens are signed using HS256 and expire after the
+                configured lifetime (2 hours by default).

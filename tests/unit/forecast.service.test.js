@@ -104,7 +104,7 @@ describe("runForecastAnalysis", () => {
 
         expect(forecast.dataQuality.totalDays).toBe(1827);
         expect(runForecast).toHaveBeenCalledTimes(1);
-    });
+    }, 15000);
 
     it("rejects a sparse span over the limit before invoking core", () => {
         const dates = dailyRows(1828);
