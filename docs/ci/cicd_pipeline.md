@@ -22,6 +22,16 @@ The following tools are used to implement the CI/CD pipeline:
 | npm audit            | Dependency security analysis                               |
 | Render               | Automated backend deployment and health checks             |
 
+### 1.3 Repository Structure and CI/CD Scope
+
+The application is divided into three separate GitHub repositories: Frontend, Backend, and Analytics Core.
+
+Each repository is maintained independently, allowing its code and automated workflows to be managed separately.
+
+This document focuses on the **Backend CI/CD pipeline** as the primary implementation demonstrating the CI/CD. It covers automated code checks, testing, application packaging, artifact creation, and deployment to Render.
+
+The Frontend is deployed separately to Vercel, while Analytics Core is maintained as a shared library used by the Frontend and Backend applications.
+
 ## 2. CI/CD Pipeline Architecture
 
 ### 2.1 Pipeline Diagram
@@ -274,12 +284,75 @@ The following table maps the official CI/CD Minimum requirements to their implem
 
 ## 8. CI/CD Execution Evidence
 
+This section provides evidence of successful and failed pipeline executions, automated artifact creation, and production deployment.
+
 ### 8.1 Successful Pipeline Execution
+
+The GitHub Actions workflow completed successfully, including all three jobs: Code Checks, Unit and Integration Tests, and Build and Package.
+
+The test execution confirmed that all 84 backend tests passed across 12 test files. ESLint, Prettier, and dependency security checks also completed successfully.
+
+![alt text](image.png)
+
+![alt text](image-5.png)
+
+_Figure 1. Successful execution of all three GitHub Actions jobs._
 
 ### 8.2 Failed Pipeline Execution and Recovery
 
+![alt text](image-1.png)
+
+![alt text](image-6.png)
+_Figure 2. Failed CI execution followed by a successful run._
+
+- **Backend CI #5:** Failed after detecting the intentional error.
+- **Backend CI #6:** Passed after the error was corrected.
+
+- **Frontend CI #8:** Failed after detecting the intentional error.
+- **Frontend CI #9:** Passed after the error was corrected.
+
+These executions demonstrate that the pipeline detects errors and allows successful execution after corrections.
+
 ### 8.3 Build Artifact
+
+The Build and Package job automatically creates and uploads the backend artifact using `actions/upload-artifact`.
+
+The artifact is available in the GitHub Actions execution summary under the name `backend-package` and contains the generated `backend-package.tar.gz` archive.
+
+![alt text](image-2.png)
+
+![alt text](image-7.png)
+
+_Figure 3. Backend artifact generated and published by GitHub Actions._
 
 ### 8.4 Successful Production Deployment
 
+Render automatically deploys the backend application from the `main` branch after the required CI checks pass.
+
+During verification, an unsuccessful deployment was followed by a successful deployment of commit `ea9f8a9`. The production application was subsequently confirmed to be accessible.
+
+![alt text](image-3.png)
+
+_Figure 4. Render deployment history showing failed and successful deployments._
+
 ### 8.5 Deployment Health Check
+
+Render is configured to verify application availability using the `/api/health` endpoint.
+
+The deployed backend returned the expected response:
+
+```json
+{
+    "status": "ok"
+}
+```
+
+The production health endpoint is available at:
+
+https://predictive-business-analytics-backend.onrender.com/api/health
+
+![alt text](image-4.png)
+
+_Figure 5. Production health check configuration in Render._
+
+The GitHub repository, workflow configuration, execution history, and deployment evidence provide verification of the CI/CD Minimum requirements.
