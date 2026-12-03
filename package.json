@@ -26,7 +26,7 @@
     },
     "homepage": "https://github.com/iolanta-pushchayenka/predictive-business-analytics-backend#readme",
     "dependencies": {
-        "analytics-core": "https://codeload.github.com/iolanta-pushchayenka/analytics-core/tar.gz/167cb01bea2e7aebe0a5870005016d0268b44288",
+        "analytics-core": "github:iolanta-pushchayenka/analytics-core#4b7028f",
         "argon2": "^0.45.2",
         "cors": "^2.8.6",
         "dotenv": "^18.0.10",
