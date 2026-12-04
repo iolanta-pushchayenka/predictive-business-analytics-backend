@@ -1,158 +1,109 @@
+# Predictive Business Analytics Platform — Backend
 
-# Predictive Business Analytics Platform
+This REST API provides user registration and login, sales dataset validation, exploratory data analysis (EDA), and sales forecasting. It uses Node.js, Express, PostgreSQL, Sequelize, and the shared `analytics-core` library.
 
-## Project Overview
+## Run the backend locally
 
-This project is a web platform for predictive business analytics.
+### 1. Install the prerequisites and dependencies
 
-The platform aims to help users analyse sales data, identify patterns, forecast sales revenue, and perform customer segmentation.
-
-The planned analytical functionality includes:
-- CSV upload and automated data preparation
-- Exploratory Data Analysis (EDA)
-- Sales forecasting using linear regression
-- Customer segmentation using K-means clustering
-- Client-side and server-side computation modes
-
-The application will use React for the frontend, Node.js and Express.js for the backend, and PostgreSQL for storing user accounts and server-side analytical results.
-
-**Current status:** The PostgreSQL database structure, migrations, access roles, and development test data have been implemented. The main application functionality is still under development.
-
-## Technology Stack
-
-- **Database:** PostgreSQL 17
-- **Backend:** Node.js, Express.js
-- **ORM:** Sequelize
-- **Database migrations and seeders:** Sequelize CLI
-- **Frontend (planned):** React
-
-## Database Implementation
-
-The database uses a relational PostgreSQL structure consisting of 13 application tables.
-
-The tables are organised into five functional groups:
-
-1. User Management and Analysis History
-2. Dataset Metadata
-3. Exploratory Data Analysis (EDA)
-4. Sales Forecasting
-5. Customer Segmentation
-
-The database stores analytical results rather than original CSV files. Analysis history is intended to be available only for server-side computations.
-
-Data integrity is maintained through primary keys, foreign keys, NOT NULL, UNIQUE and CHECK constraints.
-
-The database also uses cascading foreign key actions and transactions in the development data seeder.
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js and npm
-- PostgreSQL 17
-- Git
-
-### Installation
-
-Clone the repository:
+Install **Node.js 22** (the version used in CI), **Git**, and **PostgreSQL 17** with the `psql` command-line client. Start PostgreSQL and make sure `node`, `npm`, `git`, and `psql` are available in your terminal.
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/iolanta-pushchayenka/predictive-business-analytics-backend.git
 cd predictive-business-analytics-backend
+npm ci
 ```
 
-Install the project dependencies:
+The lockfile pins `analytics-core` to a GitHub commit. If installation fails because Git cannot connect over SSH, retry over HTTPS. This example uses Bash or Git Bash.
 
 ```bash
-npm install
+GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=url.https://github.com/.insteadOf GIT_CONFIG_VALUE_0=ssh://git@github.com/ npm ci
 ```
 
-### Database Configuration
+In PowerShell, use `npm.cmd` and `npx.cmd` if the execution policy blocks `npm.ps1` or `npx.ps1`.
 
-Create a PostgreSQL database and configure the required database users and permissions.
+### 2. Create the local PostgreSQL database and roles
 
-Create a local `.env` file based on `.env.example` and provide the required database connection settings.
+Run these commands from the repository root using the PostgreSQL administrator account. The examples use the default local address and port and the administrator role `postgres`.
 
-The application and migration configurations are located in:
+```bash
+psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE diploma_analytics;"
+psql -h 127.0.0.1 -p 5432 -U postgres -d diploma_analytics -v ON_ERROR_STOP=1 -f docs/database/database_role.sql
+psql -h 127.0.0.1 -p 5432 -U postgres -d diploma_analytics
+```
 
-- `src/db/sequelize.js`
-- `config/common.cjs`
+Inside the last `psql` session, set a password for each login role. The API connects as `backend_user`. Sequelize migrations connect as `migration_user` and switch to `db_admin`.
 
+```text
+\password backend_user
+\password migration_user
+\q
+```
 
+### 3. Configure the environment
 
-### Database Migrations
+Copy `.env.example` to `.env` in the repository root using `cp .env.example .env` in Bash or `Copy-Item .env.example .env` in PowerShell. Use the passwords from step 2 and add the JWT settings. Generate a secret with this command.
 
-Database tables and constraints are created using Sequelize migrations.
+```bash
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
 
-Migration files are located in the `migrations/` directory.
+```dotenv
+NODE_ENV=development
+PORT=3000
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_NAME=diploma_analytics
+DB_USER=backend_user
+DB_PASS="your_backend_user_password"
+DB_MIGRATION_USER=migration_user
+DB_MIGRATION_PASS="your_migration_user_password"
+JWT_SECRET=your_generated_secret
+```
 
-After configuring PostgreSQL and the required environment variables in `.env`, run:
+The server requires a JWT secret of at least 32 characters. Keep `.env` local. If your frontend runs on a different origin, set `FRONTEND_URL` to its origin. The API already allows `http://localhost:5173` and `http://localhost:4173`.
+
+### 4. Apply migrations and start the API
 
 ```bash
 npx sequelize-cli db:migrate --config config/common.cjs --env development
+npm start
 ```
 
-This command applies the existing migrations and creates the database structure.
+Run `npm run dev` for automatic restarts during development. To inspect the migration status, run `npx sequelize-cli db:migrate:status --config config/common.cjs --env development`.
 
-To check the migration status, run:
+### 5. Check the API and make a first request
 
-```bash
-npx sequelize-cli db:migrate:status --config config/common.cjs --env development
+Open [the health endpoint](http://localhost:3000/api/health) and check for `{"status":"ok"}`. In [local Swagger UI](http://localhost:3000/api-docs), open `POST /api/auth/register` and select **Try it out**. Submit an email and a password of at least eight characters.
+
+```json
+{
+  "email": "analyst@example.com",
+  "password": "local-demo-password"
+}
 ```
 
+Log in with the same credentials using `POST /api/auth/login`. Paste the returned access token into Swagger UI using **Authorize**, then try `GET /api/auth/me` or one of the protected analysis endpoints. For request examples and response schemas, see the [API documentation](docs/api/README.md) and [OpenAPI specification](docs/api/openapi.yaml).
 
-The database schema can also be inspected in the exported SQL file:
+## Optional demo data and tests
 
-[PostgreSQL Schema](docs/database/diploma_schema.sql)
-
-### Development Test Data
-
-Synthetic test data is provided through a Sequelize seeder located in the `seeders/` directory.
-
-The seeder includes test records for all 13 application tables and covers different scenarios, including missing customer information, zero usable rows, and multiple users.
-
-After applying the database migrations, run the following command to populate the database with test data:
+After applying migrations, you can populate the local development database with synthetic records.
 
 ```bash
 npx sequelize-cli db:seed:all --config config/common.cjs --env development
 ```
 
-The seeder uses transactions to maintain data consistency during insertion and deletion.
+Run the unit and integration test suite with `npm test`.
 
-**Important:** The demo seeder is intended for development environments only. It must not be executed against a production database.
+## Database documentation
 
-## Database Documentation
+The PostgreSQL schema contains 13 application tables covering users and analysis history, dataset metadata, EDA, forecasting, and segmentation. It stores analysis results and dataset metadata.
 
-
-| Document | Description |
-|---|---|
-| [Data Dictionary](docs/database/data_dictionary.md) | Tables, columns, data types, keys, constraints, and data quality expectations |
-| [Database Design](docs/database/database_design.md) | Data integrity, transaction management, and database normalization up to 3NF |
-| [Logical Database Schema](docs/database/ER_diagram_dimploma.drawio.png) | Visual representation of database tables and their relationships |
-| [PostgreSQL DDL](docs/database/diploma_schema.sql) | SQL export of the implemented PostgreSQL database structure |
-
-Database migrations are available in the [migrations](migrations/) directory.
-
-Development test data is available in the [seeders](seeders/) directory.
-
-## Current Development Status
-
-**Implemented:**
-- PostgreSQL database structure
-- Sequelize migrations
-- Primary and foreign key relationships
-- Data integrity constraints
-- Database access roles and privileges
-- Development test data and seeder
-- Database documentation and logical schema
-
-**Planned:**
-- User authentication
-- CSV upload and data preparation
-- Analytical calculations
-- Transactional saving of server-side analysis results
-- Analysis history API
-- Frontend integration
-
-The application backend and frontend are not yet fully implemented.
-
+| Document | Contents |
+| --- | --- |
+| [Data dictionary](docs/database/data_dictionary.md) | Columns, data types, keys, and constraints |
+| [Database design](docs/database/database_design.md) | Data integrity, transactions, and normalization |
+| [Logical schema](docs/database/ER_diagram_dimploma.drawio.png) | Tables and relationships |
+| [PostgreSQL schema export](docs/database/diploma_schema.sql) | SQL representation of the schema |
+| [Role setup](docs/database/database_role.sql) | Login roles and grants |
+| [Migrations](migrations/) and [seeders](seeders/) | Schema changes and synthetic development data |
