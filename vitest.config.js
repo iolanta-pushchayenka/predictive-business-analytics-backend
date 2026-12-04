@@ -8,10 +8,10 @@ export default defineConfig({
             exclude: ["src/docs/**"],
             reporter: ["text", "html"],
             thresholds: {
-                statements: 70,
-                branches: 70,
-                functions: 70,
-                lines: 70
+                statements: 80,
+                branches: 80,
+                functions: 80,
+                lines: 80
             }
         }
     }

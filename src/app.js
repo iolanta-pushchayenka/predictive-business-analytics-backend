@@ -1,11 +1,15 @@
 import express from "express";
+import cors from "cors";
+
 import healthRouter from "./routes/health.js";
 import authRouter from "./routes/auth.routes.js";
-import cors from "cors";
+import analysisRouter from "./routes/analysis.routes.js";
+import metricsRouter from "./routes/metrics.routes.js";
+
 import { notFound, errorHandler } from "./middlewares/errorHandler.js";
 import { requestLogger } from "./middlewares/requestLogger.js";
+import { metricsMiddleware } from "./middlewares/metricsMiddleware.js";
 import { setupSwagger } from "./docs/swagger.js";
-import analysisRouter from "./routes/analysis.routes.js";
 
 export const app = express();
 
@@ -32,7 +36,12 @@ app.use("/api/analyses", express.json({ limit: "10mb" }));
 
 app.use(express.json());
 
+// Log HTTP requests and collect performance metrics.
 app.use(requestLogger);
+app.use(metricsMiddleware);
+
+// Expose metrics to the authorized Grafana Cloud collector.
+app.use("/metrics", metricsRouter);
 
 // Register interactive API documentation.
 setupSwagger(app);
