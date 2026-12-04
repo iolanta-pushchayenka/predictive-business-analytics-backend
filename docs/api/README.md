@@ -2,9 +2,11 @@
 
 ## Overview
 
-This directory contains the API documentation for the **Predictive Business Analytics Platform**, a web application designed to help small businesses analyze their data.
+This directory contains the API documentation for the **Predictive Business Analytics Platform**, a web application designed to help small businesses analyze sales data and support data-driven decisions.
 
 The backend is developed using Node.js and Express.js, with PostgreSQL for data storage and Sequelize ORM for database operations.
+
+The current API provides user authentication, dataset validation, exploratory data analysis (EDA), and sales forecasting. Analytical calculations are performed using the shared `analytics-core` library.
 
 The API follows REST principles and is documented using the OpenAPI 3.1.0 specification.
 
@@ -38,14 +40,50 @@ _Note: The initial request may take longer if the Render service has been inacti
 
 The currently implemented API provides the following operations:
 
-| Method | Endpoint             | Description                               | Authentication |
-| ------ | -------------------- | ----------------------------------------- | -------------- |
-| GET    | `/api/health`        | Check API availability                    | Public         |
-| POST   | `/api/auth/register` | Register a new user                       | Public         |
-| POST   | `/api/auth/login`    | Authenticate a user                       | Public         |
-| GET    | `/api/auth/me`       | Retrieve the authenticated user's profile | JWT required   |
+| Method | Endpoint                 | Description                               | Authentication |
+| ------ | ------------------------ | ----------------------------------------- | -------------- |
+| GET    | `/api/health`            | Check API availability                    | Public         |
+| POST   | `/api/auth/register`     | Register a new user                       | Public         |
+| POST   | `/api/auth/login`        | Authenticate a user                       | Public         |
+| GET    | `/api/auth/me`           | Retrieve the authenticated user's profile | JWT required   |
+| POST   | `/api/analyses/validate` | Validate and prepare a dataset            | JWT required   |
+| POST   | `/api/analyses/eda`      | Perform exploratory data analysis         | JWT required   |
+| POST   | `/api/analyses/forecast` | Generate a sales revenue forecast         | JWT required   |
 
-The API uses JWT Bearer authentication for protected endpoints.
+Protected endpoints require JWT Bearer authentication using the `Authorization` header.
+
+### Analytical API Requests
+
+The three analytical endpoints accept the same JSON request structure:
+
+- `rows` — parsed CSV records.
+- `columns` — original CSV column names.
+- `mapping` — mapping between CSV columns and required business fields.
+- `formats` — selected date and amount formats.
+
+The request requires date and amount mappings. Additional supported mappings include customer ID, order ID, and category.
+
+The backend validates the request before performing calculations. Requests are limited to 50,000 rows, 100 columns, and a 10 MB JSON payload.
+
+### Analytical API Responses
+
+**Dataset Validation**
+
+`POST /api/analyses/validate` returns the prepared dataset, validation results, data-quality information, and computation time.
+
+**Exploratory Data Analysis**
+
+`POST /api/analyses/eda` returns EDA results, data-quality diagnostics, and execution-time metrics.
+
+**Sales Forecasting**
+
+`POST /api/analyses/forecast` returns a seven-day sales forecast generated using linear regression and a naïve baseline, evaluation results, data-quality diagnostics, and execution-time metrics.
+
+Forecasting requires sufficient usable sales history. Requests with insufficient data or an excessive calendar span may return HTTP `422 Unprocessable Content`. The supported calendar span is limited to 1,827 days.
+
+All three analytical endpoints currently perform calculations without persisting the uploaded CSV data or saving analysis results to the database.
+
+Detailed request and response definitions are available in [openapi.yaml](openapi.yaml).
 
 ## API Validation
 
@@ -59,37 +97,25 @@ npx @redocly/cli lint docs/api/openapi.yaml
 
 Project-specific linting configuration is defined in `redocly.yaml` at the repository root.
 
-## Documentation Maintenance
-
-The API documentation is maintained alongside the backend source code.
-
-Whenever an endpoint is introduced or modified:
-
-1. Update the corresponding operation in `openapi.yaml`.
-2. Document request parameters, responses, error codes, and authentication requirements.
-3. Validate the specification using Redocly CLI.
-4. Verify the endpoint's behavior through API testing.
-5. Update relevant guides or architecture documentation when the changes affect existing workflows.
-
-This approach helps keep the documentation consistent with the implemented API.
+The current OpenAPI specification has successfully passed Redocly validation.
 
 ## Current Scope and Planned API Endpoints
 
-The current API implementation provides user authentication and health monitoring. The platform is designed to support additional functionality for business data analysis and predictive analytics.
+The currently implemented backend supports authentication, dataset preparation, EDA, and forecasting.
 
-The following endpoints are planned for future development:
+The following endpoints remain planned for future development:
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/analyses` | Upload a CSV dataset and perform server-side analysis, including EDA |
-| GET | `/api/analyses` | Retrieve the authenticated user's analysis history |
-| GET | `/api/analyses/:id` | Retrieve saved analysis results |
-| POST | `/api/analyses/:id/forecast` | Generate a sales forecast |
-| POST | `/api/analyses/:id/segmentation` | Perform customer segmentation |
+| Method | Endpoint                     | Description                                              |
+| ------ | ---------------------------- | -------------------------------------------------------- |
+| GET    | `/api/analyses`              | Retrieve the authenticated user's saved analysis history |
+| GET    | `/api/analyses/:id`          | Retrieve saved analysis results                          |
+| POST   | `/api/analyses/segmentation` | Perform customer segmentation                            |
 
 **Note:** These endpoints are preliminary and have not yet been implemented. Their paths and request/response schemas may change during development. Only implemented endpoints are included in the current OpenAPI specification.
 
-Client-side analysis is performed locally in the browser. Analysis history is planned exclusively for server-side processing.
+Client-side analysis is performed locally in the browser without sending source CSV data or calculated results to the backend for storage.
+
+Analysis history is planned exclusively for server-side processing.
 
 ## Documentation Strategy and Maintenance
 
@@ -113,14 +139,22 @@ The documented API contract follows Semantic Versioning (`MAJOR.MINOR.PATCH`). S
 
 API documentation is maintained alongside the backend source code in the same Git repository.
 
-Whenever an endpoint is added or modified, its OpenAPI definition is updated, validated using Redocly CLI, and checked against the implemented API behavior.
+Whenever an endpoint is added or modified:
 
-Related guides and architecture diagrams are updated when changes affect existing workflows or system architecture.
+1. Update the corresponding operation in `openapi.yaml`.
+2. Document request parameters, responses, error codes, and authentication requirements.
+3. Validate the specification using Redocly CLI.
+4. Verify endpoint behavior through API testing.
+5. Update relevant guides or architecture documentation when changes affect existing workflows.
+
+This approach helps keep the documentation consistent with the implemented API.
 
 ### Current Limitations
 
-The OpenAPI specification covers the currently implemented endpoints only. Server-side analytics and analysis history endpoints will be documented as they are developed.
+The OpenAPI specification documents all currently implemented HTTP endpoints. Some nested analytical response structures are described at a general level and may be refined as the public API contract is finalized.
 
-API validation and manual Swagger UI testing have been performed, but automated API contract testing and a dedicated documentation CI pipeline have not yet been implemented.
+Analysis history and customer segmentation endpoints have not yet been implemented.
+
+Automated API contract testing and a dedicated documentation CI pipeline have not yet been implemented.
 
 The API currently provides a single documented contract version and does not support multiple concurrently maintained API versions.
