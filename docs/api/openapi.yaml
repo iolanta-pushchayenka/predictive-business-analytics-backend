@@ -1,15 +1,14 @@
 # OpenAPI specification version
 openapi: 3.1.0
 
-# General API information
 info:
     title: Predictive Business Analytics API
-    version: 1.0.0
+    version: 1.1.0
     description: >
         REST API for the Predictive Business Analytics web platform.
-        The current implementation provides user registration, authentication,
-        profile retrieval, health checks, dataset validation, exploratory data
-        analysis (EDA), and sales forecasting.
+        Supports authentication, dataset validation, exploratory data
+        analysis, sales forecasting, and RFM-based customer segmentation.
+        Analytical calculations use the shared analytics-core library.
 
 # Available API servers
 servers:
@@ -28,7 +27,7 @@ tags:
       description: User registration, login, and authentication
 
     - name: Analytics
-      description: Authenticated server-side dataset validation, EDA, and forecasting
+      description: Dataset validation, EDA, forecasting, and customer segmentation
 
 # API endpoints
 paths:
@@ -528,6 +527,119 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ErrorResponse"
 
+    /api/analyses/segmentation:
+        post:
+            tags:
+                - Analytics
+            summary: Segment customers using RFM and K-means
+            description: >
+                Validates and prepares CSV data, calculates customer
+                Recency, Frequency and Monetary features, standardizes
+                them using Z-score, and applies K-means clustering.
+                Supports automatic K selection by Silhouette Score
+                and manual K selection from 2 to 5.
+                Requires Customer ID and Order ID mappings.
+                Supports up to 2000 eligible customers.
+                Does not persist the uploaded CSV or analysis results.
+            operationId: segmentationAnalysis
+            security:
+                - bearerAuth: []
+
+            requestBody:
+                required: true
+                description: CSV data and customer segmentation settings
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/SegmentationRequest"
+                        example:
+                            columns:
+                                - Order Date
+                                - Sales
+                                - Customer ID
+                                - Order ID
+                            rows:
+                                - Order Date: "01/01/26"
+                                  Sales: "100"
+                                  Customer ID: C001
+                                  Order ID: O001
+                                - Order Date: "02/01/26"
+                                  Sales: "120"
+                                  Customer ID: C002
+                                  Order ID: O002
+                                - Order Date: "05/01/26"
+                                  Sales: "500"
+                                  Customer ID: C003
+                                  Order ID: O003
+                                - Order Date: "08/01/26"
+                                  Sales: "1000"
+                                  Customer ID: C004
+                                  Order ID: O004
+                                - Order Date: "10/01/26"
+                                  Sales: "2000"
+                                  Customer ID: C005
+                                  Order ID: O005
+                            mapping:
+                                date: Order Date
+                                amount: Sales
+                                customerId: Customer ID
+                                orderId: Order ID
+                            formats:
+                                date: DMY_SLASH
+                                amount: dot
+                                twoDigitYearCentury: 2000
+                            options:
+                                mode: auto
+                                seed: 42
+
+            responses:
+                "200":
+                    description: Customer segmentation completed successfully
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/SegmentationResponse"
+
+                "400":
+                    description: Invalid CSV data, mapping, or segmentation options
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+
+                "401":
+                    description: Missing or invalid Bearer JWT
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+
+                "413":
+                    description: >
+                        Request exceeds 50000 rows, 100 columns,
+                        or the 10 MB JSON payload limit.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+
+                "422":
+                    description: >
+                        Insufficient usable customer data, insufficient
+                        distinct RFM points, or more than 2000
+                        eligible customers.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+
+                "500":
+                    description: Unexpected server error
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+
 # Reusable data models
 components:
     schemas:
@@ -833,6 +945,250 @@ components:
                             type: number
                             minimum: 0
                             description: Elapsed time in milliseconds
+
+        SegmentationRequest:
+            allOf:
+                - $ref: "#/components/schemas/AnalysisRequest"
+                - type: object
+                  required:
+                      - mapping
+                  properties:
+                      mapping:
+                          type: object
+                          required:
+                              - date
+                              - amount
+                              - customerId
+                              - orderId
+                          properties:
+                              date:
+                                  type: string
+                              amount:
+                                  type: string
+                              customerId:
+                                  type: string
+                              orderId:
+                                  type: string
+                              category:
+                                  type: string
+                      options:
+                          type: object
+                          additionalProperties: false
+                          properties:
+                              mode:
+                                  type: string
+                                  enum: [auto, manual]
+                                  default: auto
+                              k:
+                                  type: integer
+                                  minimum: 2
+                                  maximum: 5
+                                  description: >
+                                      Required in manual mode and not allowed
+                                      in automatic mode.
+                              seed:
+                                  type: integer
+                                  minimum: 0
+                                  maximum: 4294967295
+                                  default: 42
+                              maxIterations:
+                                  type: integer
+                                  minimum: 1
+                                  maximum: 100
+                                  default: 100
+                              tolerance:
+                                  type: number
+                                  minimum: 0
+                                  maximum: 0.001
+                                  default: 0.000001
+
+        SegmentProfile:
+            type: object
+            required:
+                - cluster
+                - customerCount
+                - percentage
+                - averageRecency
+                - averageFrequency
+                - averageMonetary
+                - totalMonetary
+                - label
+                - description
+                - relativeRfm
+            properties:
+                cluster:
+                    type: integer
+                    minimum: 0
+                customerCount:
+                    type: integer
+                    minimum: 1
+                percentage:
+                    type: number
+                averageRecency:
+                    type: number
+                averageFrequency:
+                    type: number
+                averageMonetary:
+                    type: number
+                totalMonetary:
+                    type: number
+                label:
+                    type: string
+                    description: Rule-based segment name
+                description:
+                    type: string
+                    description: Rule-based interpretation of RFM behavior
+                relativeRfm:
+                    type: object
+                    required:
+                        - recency
+                        - frequency
+                        - monetary
+                    properties:
+                        recency:
+                            $ref: "#/components/schemas/RfmLevel"
+                        frequency:
+                            $ref: "#/components/schemas/RfmLevel"
+                        monetary:
+                            $ref: "#/components/schemas/RfmLevel"
+
+        RfmLevel:
+            type: string
+            enum: [low, average, high]
+
+        SegmentationResponse:
+            type: object
+            required:
+                - segmentation
+                - dataQuality
+                - metrics
+            properties:
+                segmentation:
+                    type: object
+                    required:
+                        - customers
+                        - profiles
+                        - clusterSizes
+                        - centroids
+                        - featureNames
+                        - featureStatistics
+                        - metrics
+                        - settings
+                        - evaluation
+                        - dataQuality
+                    properties:
+                        customers:
+                            type: array
+                            items:
+                                type: object
+                                required:
+                                    - customerId
+                                    - recency
+                                    - frequency
+                                    - monetary
+                                    - cluster
+                                properties:
+                                    customerId:
+                                        type: string
+                                    recency:
+                                        type: integer
+                                    frequency:
+                                        type: integer
+                                    monetary:
+                                        type: number
+                                    cluster:
+                                        type: integer
+                        profiles:
+                            type: array
+                            items:
+                                $ref: "#/components/schemas/SegmentProfile"
+                        clusterSizes:
+                            type: array
+                            items:
+                                type: integer
+                        centroids:
+                            type: array
+                            description: Cluster centers in standardized RFM space
+                            items:
+                                type: array
+                                items:
+                                    type: number
+                        featureNames:
+                            type: array
+                            items:
+                                type: string
+                        featureStatistics:
+                            type: object
+                            additionalProperties: true
+                        metrics:
+                            type: object
+                            required:
+                                - inertia
+                                - silhouetteScore
+                                - iterations
+                                - converged
+                            properties:
+                                inertia:
+                                    type: number
+                                silhouetteScore:
+                                    type: number
+                                    minimum: -1
+                                    maximum: 1
+                                iterations:
+                                    type: integer
+                                converged:
+                                    type: boolean
+                        settings:
+                            type: object
+                            required:
+                                - mode
+                                - k
+                                - seed
+                                - maxIterations
+                                - tolerance
+                            properties:
+                                mode:
+                                    type: string
+                                    enum: [auto, manual]
+                                k:
+                                    type: integer
+                                seed:
+                                    type: integer
+                                maxIterations:
+                                    type: integer
+                                tolerance:
+                                    type: number
+                        evaluation:
+                            description: >
+                                Cluster-count comparison in automatic mode.
+                                Null in manual mode.
+                            oneOf:
+                                - type: "null"
+                                - type: object
+                                  additionalProperties: true
+                        dataQuality:
+                            type: object
+                            additionalProperties: true
+
+                dataQuality:
+                    $ref: "#/components/schemas/DataQuality"
+
+                metrics:
+                    type: object
+                    required:
+                        - preparationMs
+                        - segmentationMs
+                        - totalMs
+                    properties:
+                        preparationMs:
+                            type: number
+                            minimum: 0
+                        segmentationMs:
+                            type: number
+                            minimum: 0
+                        totalMs:
+                            type: number
+                            minimum: 0
 
     securitySchemes:
         bearerAuth:

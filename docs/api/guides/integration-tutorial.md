@@ -54,8 +54,8 @@ Content-Type: application/json
 
 ```json
 {
-  "email": "integration-test@example.com",
-  "password": "ExamplePassword123!"
+    "email": "integration-test@example.com",
+    "password": "ExamplePassword123!"
 }
 ```
 
@@ -65,11 +65,11 @@ The email must have a valid format. The password must contain between 8 and 128 
 
 ```json
 {
-  "user": {
-    "id": "b23ce7b8-5508-4ba5-a7da-069d937cdc5b",
-    "email": "integration-test@example.com"
-  },
-  "token": "<jwt_access_token>"
+    "user": {
+        "id": "b23ce7b8-5508-4ba5-a7da-069d937cdc5b",
+        "email": "integration-test@example.com"
+    },
+    "token": "<jwt_access_token>"
 }
 ```
 
@@ -103,8 +103,8 @@ Content-Type: application/json
 
 ```json
 {
-  "email": "integration-test@example.com",
-  "password": "ExamplePassword123!"
+    "email": "integration-test@example.com",
+    "password": "ExamplePassword123!"
 }
 ```
 
@@ -112,11 +112,11 @@ Content-Type: application/json
 
 ```json
 {
-  "user": {
-    "id": "b23ce7b8-5508-4ba5-a7da-069d937cdc5b",
-    "email": "integration-test@example.com"
-  },
-  "token": "<jwt_access_token>"
+    "user": {
+        "id": "b23ce7b8-5508-4ba5-a7da-069d937cdc5b",
+        "email": "integration-test@example.com"
+    },
+    "token": "<jwt_access_token>"
 }
 ```
 
@@ -170,8 +170,8 @@ Authorization: Bearer <jwt_access_token>
 
 ```json
 {
-  "id": "b23ce7b8-5508-4ba5-a7da-069d937cdc5b",
-  "email": "integration-test@example.com"
+    "id": "b23ce7b8-5508-4ba5-a7da-069d937cdc5b",
+    "email": "integration-test@example.com"
 }
 ```
 
@@ -232,7 +232,238 @@ Swagger UI automatically includes the Bearer authentication scheme in requests t
 3. Click **Execute**.
 4. Confirm HTTP 200 and verify that the returned email matches the authenticated user.
 
-## 8. Rate Limiting
+## 8. Testing Analytical Endpoints in Swagger UI
+
+The analytical endpoints allow users to validate sales data, explore sales patterns, generate forecasts, and group customers based on their purchasing behavior.
+
+Before testing, start the backend, open Swagger UI, select the correct server, and authorize using the JWT obtained in Section 7.
+
+### 8.1. Dataset Validation
+
+**Endpoint:** `POST /api/analyses/validate`
+
+This endpoint checks the uploaded sales data and prepares it for analysis. It identifies invalid dates, incorrect amounts, missing values, and other data quality issues.
+
+**Steps:**
+
+1. Expand `POST /api/analyses/validate`.
+2. Click **Try it out**.
+3. Enter the following JSON request:
+
+```json
+{
+    "columns": ["Date", "Sales"],
+    "rows": [
+        {
+            "Date": "2026-01-01",
+            "Sales": "120.50"
+        },
+        {
+            "Date": "2026-01-02",
+            "Sales": "130.00"
+        }
+    ],
+    "mapping": {
+        "date": "Date",
+        "amount": "Sales"
+    },
+    "formats": {
+        "date": "YMD_DASH",
+        "amount": "dot",
+        "twoDigitYearCentury": 2000
+    }
+}
+```
+
+4. Click **Execute**.
+5. Confirm **HTTP 200 OK**.
+
+**Expected result:** The response contains prepared records, a data quality report, validation issues, and computation time.
+
+### 8.2. Exploratory Data Analysis (EDA)
+
+**Endpoint:** `POST /api/analyses/eda`
+
+This endpoint calculates statistics and prepares data for visualizations. It helps users understand their sales data, identify trends, and explore relationships between values.
+
+**Steps:**
+
+1. Expand `POST /api/analyses/eda`.
+2. Click **Try it out**.
+3. Enter the following JSON request:
+
+```json
+{
+    "columns": ["Date", "Sales"],
+    "rows": [
+        {
+            "Date": "2026-01-01",
+            "Sales": "120.50"
+        },
+        {
+            "Date": "2026-01-02",
+            "Sales": "130.00"
+        }
+    ],
+    "mapping": {
+        "date": "Date",
+        "amount": "Sales"
+    },
+    "formats": {
+        "date": "YMD_DASH",
+        "amount": "dot",
+        "twoDigitYearCentury": 2000
+    }
+}
+```
+
+4. Click **Execute**.
+5. Confirm **HTTP 200 OK**.
+
+**Expected result:** The response contains EDA results, calculated statistics, data quality information, and computation time. Available results depend on the dataset columns and values.
+
+### 8.3. Sales Forecasting
+
+**Endpoint:** `POST /api/analyses/forecast`
+
+This endpoint uses historical sales data to predict revenue for the next seven days. It evaluates a linear regression model against a simple baseline to measure forecasting accuracy.
+
+**Steps:**
+
+1. Expand `POST /api/analyses/forecast`.
+2. Click **Try it out**.
+3. Enter a JSON request using the following structure:
+
+```json
+{
+    "columns": ["Date", "Sales"],
+    "rows": [
+        {
+            "Date": "2026-01-01",
+            "Sales": "120.50"
+        },
+        {
+            "Date": "2026-01-02",
+            "Sales": "130.00"
+        }
+    ],
+    "mapping": {
+        "date": "Date",
+        "amount": "Sales"
+    },
+    "formats": {
+        "date": "YMD_DASH",
+        "amount": "dot",
+        "twoDigitYearCentury": 2000
+    }
+}
+```
+
+4. Replace the two example rows with a sufficient history of daily sales.
+5. Click **Execute**.
+6. Confirm **HTTP 200 OK** for a dataset with sufficient usable history.
+
+**Expected result:** The response contains a seven-day forecast, model evaluation results, data quality information, and computation time.
+
+**Note:** The two-row example shows the request format only. It is not sufficient for forecasting and will return HTTP 422. Use a longer historical dataset when testing this endpoint.
+
+### 8.4. Customer Segmentation
+
+**Endpoint:** `POST /api/analyses/segmentation`
+
+This endpoint divides customers into groups based on how recently they purchased, how often they ordered, and how much they spent. The system can automatically select the number of groups or use a number selected by the user.
+
+**Steps:**
+
+1. Expand `POST /api/analyses/segmentation`.
+2. Click **Try it out**.
+3. Enter the following JSON request:
+
+```json
+{
+    "columns": ["Order Date", "Sales", "Customer ID", "Order ID"],
+    "rows": [
+        {
+            "Order Date": "01/01/26",
+            "Sales": "100",
+            "Customer ID": "C001",
+            "Order ID": "O001"
+        },
+        {
+            "Order Date": "02/01/26",
+            "Sales": "120",
+            "Customer ID": "C002",
+            "Order ID": "O002"
+        },
+        {
+            "Order Date": "05/01/26",
+            "Sales": "500",
+            "Customer ID": "C003",
+            "Order ID": "O003"
+        },
+        {
+            "Order Date": "08/01/26",
+            "Sales": "1000",
+            "Customer ID": "C004",
+            "Order ID": "O004"
+        },
+        {
+            "Order Date": "10/01/26",
+            "Sales": "2000",
+            "Customer ID": "C005",
+            "Order ID": "O005"
+        }
+    ],
+    "mapping": {
+        "date": "Order Date",
+        "amount": "Sales",
+        "customerId": "Customer ID",
+        "orderId": "Order ID"
+    },
+    "formats": {
+        "date": "DMY_SLASH",
+        "amount": "dot",
+        "twoDigitYearCentury": 2000
+    },
+    "options": {
+        "mode": "auto",
+        "seed": 42
+    }
+}
+```
+
+4. Click **Execute**.
+5. Confirm **HTTP 200 OK**.
+6. Review the customer groups, RFM profiles, descriptions, and clustering metrics.
+
+**Expected result:** The response contains customer cluster assignments, group sizes, purchasing behavior statistics, automatic interpretations, clustering quality metrics, and computation time.
+
+**Manual cluster selection:** To select three groups instead of automatic selection, replace `options` with:
+
+```json
+{
+    "mode": "manual",
+    "k": 3,
+    "seed": 42
+}
+```
+
+The example contains five customers. Larger datasets provide a more useful basis for customer segmentation.
+
+### 8.5. Common Response Codes
+
+| Status | Meaning                                         |
+| ------ | ----------------------------------------------- |
+| `200`  | Request processed successfully                  |
+| `400`  | Invalid request data or parameters              |
+| `401`  | Missing, invalid, or expired JWT                |
+| `413`  | Request exceeds the allowed size                |
+| `422`  | Dataset does not meet the analysis requirements |
+| `500`  | Unexpected server error                         |
+
+All analytical endpoints require JWT Bearer authentication. The API returns results without storing the uploaded CSV data.
+
+## 9. Rate Limiting
 
 Registration and login requests share a rate limit of 20 requests per IP address within a 15-minute window.
 
@@ -246,7 +477,7 @@ Too many requests, please try again later.
 
 Clients should respect the `Retry-After` response header when provided and avoid repeatedly submitting authentication requests during the waiting period.
 
-## 9. Workflow Summary
+## 10. Workflow Summary
 
 | Step                  | Method | Endpoint                   | Expected status |
 | --------------------- | ------ | -------------------------- | --------------- |
@@ -257,9 +488,9 @@ Clients should respect the `Retry-After` response header when provided and avoid
 
 This workflow demonstrates how to authenticate a user and access a protected API resource.
 
-The same authentication mechanism can be reused for future protected endpoints, including server-side analytics and analysis history, once those endpoints are implemented.
+The same JWT authentication mechanism is used to protect the implemented analytical endpoints: dataset validation, EDA, sales forecasting, and customer segmentation. Analysis history remains planned.
 
-## 10. Further Documentation
+## 11. Further Documentation
 
 For local environment setup, see [Getting Started](getting-started.md).
 

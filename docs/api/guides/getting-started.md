@@ -153,7 +153,7 @@ Expected response:
 
 ```json
 {
-  "status": "ok"
+    "status": "ok"
 }
 ```
 
@@ -163,12 +163,16 @@ This confirms that the HTTP API is responding. It does not independently verify 
 
 The current implementation provides the following endpoints:
 
-| Method | Endpoint             | Description                               | Authentication |
-| ------ | -------------------- | ----------------------------------------- | -------------- |
-| GET    | `/api/health`        | Check API availability                    | Not required   |
-| POST   | `/api/auth/register` | Register a new user                       | Not required   |
-| POST   | `/api/auth/login`    | Authenticate a user and obtain a JWT      | Not required   |
-| GET    | `/api/auth/me`       | Retrieve the authenticated user's profile | Bearer JWT     |
+| Method | Endpoint                     | Description                               | Authentication |
+| ------ | ---------------------------- | ----------------------------------------- | -------------- |
+| GET    | `/api/health`                | Check API availability                    | Not required   |
+| POST   | `/api/auth/register`         | Register a new user                       | Not required   |
+| POST   | `/api/auth/login`            | Authenticate a user and obtain a JWT      | Not required   |
+| GET    | `/api/auth/me`               | Retrieve the authenticated user's profile | Bearer JWT     |
+| POST   | `/api/analyses/validate`     | Validate and prepare CSV data             | Bearer JWT     |
+| POST   | `/api/analyses/eda`          | Perform exploratory data analysis         | Bearer JWT     |
+| POST   | `/api/analyses/forecast`     | Generate a sales revenue forecast         | Bearer JWT     |
+| POST   | `/api/analyses/segmentation` | Perform K-means customer segmentation     | Bearer JWT     |
 
 Registration and login return a JWT access token.
 

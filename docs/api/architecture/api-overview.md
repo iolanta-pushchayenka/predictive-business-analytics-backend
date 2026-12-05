@@ -6,26 +6,28 @@ The Predictive Business Analytics API is implemented using Node.js and Express.j
 
 The backend uses PostgreSQL for data storage and Sequelize ORM for database operations.
 
-The currently implemented API provides a health check and user authentication functionality. Server-side analytics and analysis history are planned for future development stages.
+The API currently supports health checks, user authentication, dataset validation, exploratory data analysis (EDA), sales forecasting, and customer segmentation. Analysis history remains planned.
 
 ## 2. Architecture Diagram
 
 ```mermaid
 flowchart TD
-    A["React Frontend / API Client"]
-    B["Express.js API"]
-    C["Routes and Middleware"]
-    D["Controllers"]
-    E["Services"]
-    F["Sequelize Models"]
-    G[("PostgreSQL Database")]
+A["React Frontend / API Client"]
+B["Express.js API"]
+C["Routes and Middleware"]
+D["Controllers"]
+E["Services"]
+F["analytics-core"]
+G["Sequelize Models"]
+H[("PostgreSQL Database")]
 
     A -->|"HTTP / JSON"| B
     B --> C
     C --> D
     D --> E
-    E --> F
-    F --> G
+    E -->|"Analytics"| F
+    E -->|"Authentication / Persistence"| G
+    G --> H
 ```
 
 _Figure 1. High-level backend API architecture._
@@ -35,7 +37,8 @@ The main architectural components have the following responsibilities:
 - **API Client:** Sends HTTP requests and processes API responses.
 - **Express Routes and Middleware:** Direct requests to the appropriate handlers and apply authentication, rate limiting, and request-processing middleware.
 - **Controllers:** Validate incoming data, invoke the required services, and return HTTP responses.
-- **Services:** Implement authentication and user management logic.
+- **Services:** Implement authentication, data preparation, EDA, forecasting, and customer segmentation.
+- **analytics-core:** Provides shared JavaScript algorithms for data preparation and analytical calculations.
 - **Sequelize Models:** Provide access to PostgreSQL tables through the ORM.
 - **PostgreSQL:** Stores user accounts and other application data.
 
@@ -80,17 +83,14 @@ For protected requests, authentication middleware verifies the supplied JWT befo
 
 The currently implemented API contains two main resource groups:
 
-| Resource       | Endpoints                                                             | Purpose                                                               |
-| -------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Health         | `GET /api/health`                                                     | Check HTTP API availability                                           |
-| Authentication | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` | Manage registration, authentication, and authenticated user retrieval |
+| Resource       | Endpoints                                                                                                                 | Purpose                                                               |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Health         | `GET /api/health`                                                                                                         | Check HTTP API availability                                           |
+| Authentication | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`                                                     | Manage registration, authentication, and authenticated user retrieval |
+| Analytics      | `POST /api/analyses/validate`, `POST /api/analyses/eda`, `POST /api/analyses/forecast`, `POST /api/analyses/segmentation` | Validate datasets and perform business analytics                      |
 
 The detailed API contracts are defined in [`../openapi.yaml`](../openapi.yaml).
 
 ## 5. Current Scope and Future Extensions
 
-The current API implementation focuses on authentication and supporting infrastructure.
-
-Future development will introduce server-side data processing, exploratory data analysis, forecasting, customer segmentation, and analysis history.
-
-The documented architecture provides a foundation for these additions while keeping the routing, business logic, and persistence layers separated.
+Dataset validation, EDA, forecasting, and customer segmentation are implemented using the shared analytics-core library. Analytical requests currently return results without persisting uploaded CSV data or analysis results. Server-side analysis history remains planned.
