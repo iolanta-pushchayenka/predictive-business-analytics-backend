@@ -40,21 +40,22 @@ _Note: The initial request may take longer if the Render service has been inacti
 
 The currently implemented API provides the following operations:
 
-| Method | Endpoint                 | Description                               | Authentication |
-| ------ | ------------------------ | ----------------------------------------- | -------------- |
-| GET    | `/api/health`            | Check API availability                    | Public         |
-| POST   | `/api/auth/register`     | Register a new user                       | Public         |
-| POST   | `/api/auth/login`        | Authenticate a user                       | Public         |
-| GET    | `/api/auth/me`           | Retrieve the authenticated user's profile | JWT required   |
-| POST   | `/api/analyses/validate` | Validate and prepare a dataset            | JWT required   |
-| POST   | `/api/analyses/eda`      | Perform exploratory data analysis         | JWT required   |
-| POST   | `/api/analyses/forecast` | Generate a sales revenue forecast         | JWT required   |
+| Method | Endpoint                     | Description                                     | Authentication |
+| ------ | ---------------------------- | ----------------------------------------------- | -------------- |
+| GET    | `/api/health`                | Check API availability                          | Public         |
+| POST   | `/api/auth/register`         | Register a new user                             | Public         |
+| POST   | `/api/auth/login`            | Authenticate a user                             | Public         |
+| GET    | `/api/auth/me`               | Retrieve the authenticated user's profile       | JWT required   |
+| POST   | `/api/analyses/validate`     | Validate and prepare a dataset                  | JWT required   |
+| POST   | `/api/analyses/eda`          | Perform exploratory data analysis               | JWT required   |
+| POST   | `/api/analyses/forecast`     | Generate a sales revenue forecast               | JWT required   |
+| POST   | `/api/analyses/segmentation` | Perform RFM-based K-means customer segmentation | JWT required   |
 
 Protected endpoints require JWT Bearer authentication using the `Authorization` header.
 
 ### Analytical API Requests
 
-The three analytical endpoints accept the same JSON request structure:
+The four analytical endpoints accept the same JSON request structure:
 
 - `rows` — parsed CSV records.
 - `columns` — original CSV column names.
@@ -85,6 +86,14 @@ All three analytical endpoints currently perform calculations without persisting
 
 Detailed request and response definitions are available in [openapi.yaml](openapi.yaml).
 
+**Customer Segmentation**
+
+`POST /api/analyses/segmentation` performs RFM-based customer clustering using K-means.
+
+The endpoint supports automatic K selection using Silhouette Score and manual selection of K from 2 to 5. It returns customer assignments, segment profiles, business interpretations, clustering metrics, data-quality information, and computation time.
+
+Customer ID and Order ID mappings are required. Segmentation supports up to 2,000 eligible customers.
+
 ## API Validation
 
 The OpenAPI specification is maintained in `docs/api/openapi.yaml`.
@@ -101,15 +110,14 @@ The current OpenAPI specification has successfully passed Redocly validation.
 
 ## Current Scope and Planned API Endpoints
 
-The currently implemented backend supports authentication, dataset preparation, EDA, and forecasting.
+The currently implemented backend supports authentication, dataset preparation, EDA, forecasting and segmentaion.
 
 The following endpoints remain planned for future development:
 
-| Method | Endpoint                     | Description                                              |
-| ------ | ---------------------------- | -------------------------------------------------------- |
-| GET    | `/api/analyses`              | Retrieve the authenticated user's saved analysis history |
-| GET    | `/api/analyses/:id`          | Retrieve saved analysis results                          |
-| POST   | `/api/analyses/segmentation` | Perform customer segmentation                            |
+| Method | Endpoint            | Description                                              |
+| ------ | ------------------- | -------------------------------------------------------- |
+| GET    | `/api/analyses`     | Retrieve the authenticated user's saved analysis history |
+| GET    | `/api/analyses/:id` | Retrieve saved analysis results                          |     |
 
 **Note:** These endpoints are preliminary and have not yet been implemented. Their paths and request/response schemas may change during development. Only implemented endpoints are included in the current OpenAPI specification.
 

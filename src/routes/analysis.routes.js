@@ -4,6 +4,8 @@ import { validateAnalysisRequest } from "../validators/analysis.schema.js";
 import { validateAnalysis } from "../controllers/analysis.controller.js";
 import { calculateEdaAnalysis } from "../controllers/eda.controller.js";
 import { forecastAnalysis } from "../controllers/forecast.controller.js";
+import { segmentationAnalysis } from "../controllers/segmentation.controller.js";
+import { validateSegmentationRequest } from "../validators/segmentation.schema.js";
 
 const router = Router();
 
@@ -25,4 +27,14 @@ router.post(
     validateAnalysisRequest,
     forecastAnalysis
 );
+
+// POST /api/analyses/segmentation — protected customer clustering.
+router.post(
+    "/segmentation",
+    requireAuth,
+    validateAnalysisRequest,
+    validateSegmentationRequest,
+    segmentationAnalysis
+);
+
 export default router;
