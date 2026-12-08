@@ -205,4 +205,77 @@ describe("POST /api/analyses/forecast", () => {
         expect(response.body.error).toBe("Internal server error");
         expect(runForecastAnalysis).toHaveBeenCalledOnce();
     });
+
+    // Return SHAP explanations without changing them at the HTTP layer.
+    it("returns SHAP explanations in the forecast HTTP response", async () => {
+        const token = await createToken();
+
+        // This fixture checks HTTP transport, not ML calculations.
+        const expected = {
+            forecast: {
+                finalForecast: {
+                    horizon: 7,
+                    regression: [
+                        {
+                            date: "2026-01-02",
+                            predictedRevenue: 120
+                        }
+                    ],
+                    explainability: {
+                        method: "interventional-linear-shap",
+                        backgroundSource: "final_ols_training_features",
+                        forecasts: [
+                            {
+                                date: "2026-01-02",
+                                baseValue: 100,
+                                prediction: 120,
+                                contributions: [20, 0, 0, 0, 0, 0, 0]
+                            }
+                        ],
+                        featureImportance: {
+                            method: "mean-absolute-linear-shap",
+                            sampleCount: 1,
+                            features: [
+                                {
+                                    feature: "elapsed_calendar_days",
+                                    index: 0,
+                                    meanAbsoluteShap: 20,
+                                    meanSignedShap: 20
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            dataQuality: {},
+            metrics: {
+                preparationMs: 1,
+                forecastMs: 2,
+                totalMs: 3
+            }
+        };
+
+        vi.mocked(runForecastAnalysis).mockReturnValue(expected);
+
+        const response = await request(createTestApp())
+            .post("/api/analyses/forecast")
+            .set("Authorization", `Bearer ${token}`)
+            .send(validBody);
+
+        expect(response.status).toBe(200);
+
+        // The controller must return the SHAP result unchanged.
+        expect(response.body).toEqual(expected);
+
+        expect(response.body.forecast.finalForecast.explainability.method).toBe(
+            "interventional-linear-shap"
+        );
+
+        expect(
+            response.body.forecast.finalForecast.explainability.forecasts[0]
+                .contributions
+        ).toEqual([20, 0, 0, 0, 0, 0, 0]);
+
+        expect(runForecastAnalysis).toHaveBeenCalledExactlyOnceWith(validBody);
+    });
 });

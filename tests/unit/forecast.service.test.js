@@ -118,4 +118,55 @@ describe("runForecastAnalysis", () => {
         );
         expect(runForecast).not.toHaveBeenCalled();
     });
+
+    it("returns real SHAP explanations with the final OLS forecast", () => {
+        const { forecast } = runForecastAnalysis({
+            ...request,
+            rows: dailyRows(70)
+        });
+
+        const { finalForecast } = forecast;
+        const { explainability } = finalForecast;
+
+        // Check that the existing forecast structure is preserved.
+        expect(finalForecast.regression).toHaveLength(7);
+        expect(finalForecast.naive).toHaveLength(7);
+
+        // Check that the new explainability results are available.
+        expect(explainability.method).toBe("interventional-linear-shap");
+        expect(explainability.backgroundSource).toBe(
+            "final_ols_training_features"
+        );
+
+        expect(explainability.forecasts).toHaveLength(7);
+        expect(explainability.featureImportance.features).toHaveLength(7);
+        expect(explainability.featureImportance.sampleCount).toBe(7);
+
+        // Check every local SHAP explanation against its OLS prediction.
+        for (let i = 0; i < 7; i++) {
+            const explanation = explainability.forecasts[i];
+            const prediction = finalForecast.regression[i];
+
+            const reconstructed =
+                explanation.baseValue +
+                explanation.contributions.reduce(
+                    (sum, contribution) => sum + contribution,
+                    0
+                );
+
+            expect(explanation.date).toBe(prediction.date);
+            expect(explanation.contributions).toHaveLength(7);
+            expect(explanation.backgroundSize).toBe(70);
+
+            expect(explanation.prediction).toBeCloseTo(
+                prediction.predictedRevenue,
+                8
+            );
+
+            expect(reconstructed).toBeCloseTo(prediction.predictedRevenue, 8);
+        }
+
+        // Forecasting must still execute only once.
+        expect(runForecast).toHaveBeenCalledTimes(1);
+    });
 });
