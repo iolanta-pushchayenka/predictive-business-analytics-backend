@@ -1,0 +1,24 @@
+{
+    "columns": [
+        "Date",
+        "Sales"
+    ],
+    "rows": [
+        {
+            "Date": "2024-01-01",
+            "Sales": "100"
+        },
+        {
+            "Date": "2024-01-02",
+            "Sales": "102"
+        }
+    ],
+    "mapping": {
+        "date": "Date",
+        "amount": "Sales"
+    },
+    "formats": {
+        "date": "YMD_DASH",
+        "amount": "dot"
+    }
+}

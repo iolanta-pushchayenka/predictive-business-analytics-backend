@@ -1,0 +1,282 @@
+{
+    "eda": {
+        "totalRevenue": "3720",
+        "numberOfOrders": null,
+        "averageOrderValue": null,
+        "uniqueCustomers": null,
+        "monthlyChanges": {
+            "currentMonth": "2026-02",
+            "previousMonth": "2026-01",
+            "changes": {
+                "totalSales": "+316.7%",
+                "orders": null,
+                "customers": null,
+                "averageOrderValue": null
+            }
+        },
+        "monthlySales": [
+            {
+                "month": "2026-01",
+                "revenue": 720
+            },
+            {
+                "month": "2026-02",
+                "revenue": 3000
+            }
+        ],
+        "salesByCategory": [],
+        "salesDistribution": [
+            {
+                "range": "100–480",
+                "axisLabel": "480",
+                "min": 100,
+                "max": 480,
+                "count": 2
+            },
+            {
+                "range": "480–860",
+                "axisLabel": "860",
+                "min": 480,
+                "max": 860,
+                "count": 1
+            },
+            {
+                "range": "860–1.2k",
+                "axisLabel": "1.2k",
+                "min": 860,
+                "max": 1240,
+                "count": 1
+            },
+            {
+                "range": "1.2k–1.6k",
+                "axisLabel": "1.6k",
+                "min": 1240,
+                "max": 1620,
+                "count": 0
+            },
+            {
+                "range": "1.6k–2k",
+                "axisLabel": "2k",
+                "min": 1620,
+                "max": 2000,
+                "count": 1
+            }
+        ],
+        "correlationAnalysis": {
+            "status": "available",
+            "reason": null,
+            "columns": [
+                "Quantity",
+                "Unit Price",
+                "Tax Rate"
+            ],
+            "matrix": [
+                [
+                    {
+                        "x": "Quantity",
+                        "y": "Quantity",
+                        "value": 0.9999999999999998,
+                        "pairCount": 5
+                    },
+                    {
+                        "x": "Quantity",
+                        "y": "Unit Price",
+                        "value": 0.9379625118684071,
+                        "pairCount": 5
+                    },
+                    {
+                        "x": "Quantity",
+                        "y": "Tax Rate",
+                        "value": null,
+                        "pairCount": 5
+                    }
+                ],
+                [
+                    {
+                        "x": "Unit Price",
+                        "y": "Quantity",
+                        "value": 0.9379625118684071,
+                        "pairCount": 5
+                    },
+                    {
+                        "x": "Unit Price",
+                        "y": "Unit Price",
+                        "value": 0.9999999999999999,
+                        "pairCount": 5
+                    },
+                    {
+                        "x": "Unit Price",
+                        "y": "Tax Rate",
+                        "value": null,
+                        "pairCount": 5
+                    }
+                ],
+                [
+                    {
+                        "x": "Tax Rate",
+                        "y": "Quantity",
+                        "value": null,
+                        "pairCount": 5
+                    },
+                    {
+                        "x": "Tax Rate",
+                        "y": "Unit Price",
+                        "value": null,
+                        "pairCount": 5
+                    },
+                    {
+                        "x": "Tax Rate",
+                        "y": "Tax Rate",
+                        "value": null,
+                        "pairCount": 5
+                    }
+                ]
+            ],
+            "stats": {
+                "Quantity": {
+                    "valid": 5,
+                    "missing": 1,
+                    "invalid": 0
+                },
+                "Unit Price": {
+                    "valid": 5,
+                    "missing": 1,
+                    "invalid": 0
+                },
+                "Tax Rate": {
+                    "valid": 5,
+                    "missing": 1,
+                    "invalid": 0
+                }
+            }
+        }
+    },
+    "dataQuality": {
+        "report": {
+            "totalRows": 6,
+            "validDateRows": 5,
+            "validAmountRows": 5,
+            "validSalesRows": 5,
+            "missingDates": 0,
+            "invalidDates": 1,
+            "missingAmounts": 0,
+            "invalidAmounts": 1,
+            "negativeAmounts": 0,
+            "zeroAmounts": 0,
+            "highValueOutlierCount": 0,
+            "missingCustomerIds": 0
+        },
+        "issues": [
+            {
+                "code": "INVALID_DATE",
+                "severity": "error",
+                "recordNumber": 6,
+                "field": "date"
+            },
+            {
+                "code": "INVALID_AMOUNT",
+                "severity": "error",
+                "recordNumber": 6,
+                "field": "amount"
+            }
+        ],
+        "outlierAnalysis": {
+            "status": "unavailable",
+            "reason": "insufficient_sample",
+            "eligibleCount": 5,
+            "q1": null,
+            "q3": null,
+            "iqr": null,
+            "upperThreshold": null
+        },
+        "analysisEligibility": {
+            "overallNetSales": {
+                "status": "available",
+                "reason": null,
+                "unmappedFields": [],
+                "eligibleCount": 5,
+                "excludedCount": 1,
+                "eligibleRecordNumbers": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ],
+                "excludedRecords": [
+                    {
+                        "recordNumber": 6,
+                        "reasons": [
+                            "INVALID_AMOUNT"
+                        ]
+                    }
+                ]
+            },
+            "dailySalesTrends": {
+                "status": "available",
+                "reason": null,
+                "unmappedFields": [],
+                "eligibleCount": 5,
+                "excludedCount": 1,
+                "eligibleRecordNumbers": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ],
+                "excludedRecords": [
+                    {
+                        "recordNumber": 6,
+                        "reasons": [
+                            "INVALID_AMOUNT",
+                            "INVALID_DATE"
+                        ]
+                    }
+                ]
+            },
+            "salesByCategory": {
+                "status": "unavailable",
+                "reason": "unmapped_required_fields",
+                "unmappedFields": [
+                    "category"
+                ],
+                "eligibleCount": 0,
+                "excludedCount": 6,
+                "eligibleRecordNumbers": [],
+                "excludedRecords": []
+            },
+            "customerLinkedSales": {
+                "status": "unavailable",
+                "reason": "unmapped_required_fields",
+                "unmappedFields": [
+                    "customerId"
+                ],
+                "eligibleCount": 0,
+                "excludedCount": 6,
+                "eligibleRecordNumbers": [],
+                "excludedRecords": []
+            },
+            "customerSalesByDate": {
+                "status": "unavailable",
+                "reason": "unmapped_required_fields",
+                "unmappedFields": [
+                    "customerId"
+                ],
+                "eligibleCount": 0,
+                "excludedCount": 6,
+                "eligibleRecordNumbers": [],
+                "excludedRecords": []
+            }
+        },
+        "integrity": {
+            "status": "passed",
+            "violations": []
+        }
+    },
+    "metrics": {
+        "preparationMs": 0.550899999999956,
+        "edaMs": 0.43279999999981555,
+        "totalMs": 1.0003999999998996
+    }
+}
