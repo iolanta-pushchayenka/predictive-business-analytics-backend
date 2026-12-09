@@ -101,12 +101,16 @@ The OpenAPI specification is maintained in `docs/api/openapi.yaml`.
 It can be validated using Redocly CLI from the backend project root:
 
 ```bash
-npx @redocly/cli lint docs/api/openapi.yaml
+npm run docs:lint
 ```
 
 Project-specific linting configuration is defined in `redocly.yaml` at the repository root.
 
-The current OpenAPI specification has successfully passed Redocly validation.
+Backend CI runs Redocly and checks the documented analytics examples against HTTP responses from Express. To run the example tests locally:
+
+```bash
+npm test -- tests/integration/openapi-examples.test.js
+```
 
 ## Current Scope and Planned API Endpoints
 
@@ -158,7 +162,5 @@ This approach helps keep the documentation consistent with the implemented API.
 ### Current Limitations
 
 The OpenAPI specification documents the public endpoints under `/api`. Analysis History remains planned.
-
-Automated API contract testing and a dedicated documentation CI pipeline have not yet been implemented.
 
 The API currently provides a single documented contract version and does not support multiple concurrently maintained API versions.
