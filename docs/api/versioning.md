@@ -6,7 +6,7 @@ The Predictive Business Analytics API uses versioning to track changes to its AP
 
 The API specification is maintained using OpenAPI 3.1.0.
 
-The current documented API version is **1.0.0**.
+The current documented API version is **1.1.1**. See [the December 9, 2026 release notes](CHANGELOG.md#111--2026-12-09) for the documentation and contract corrections in this release.
 
 ## 2. Version Numbering
 
@@ -34,7 +34,7 @@ The current version is specified in `docs/api/openapi.yaml`:
 
 ```yaml
 info:
-    version: 1.0.0
+    version: 1.1.1
 ```
 
 The API currently uses the `/api` route prefix.
@@ -82,7 +82,7 @@ This process helps keep the published documentation aligned with the implemented
 
 ## 6. Future Changes
 
-Future API development will introduce operations for server-side business analytics and analysis history.
+Future API development will introduce Analysis History for server-side calculations.
 
 If these additions are backward-compatible, they can be released under a new minor version.
 
