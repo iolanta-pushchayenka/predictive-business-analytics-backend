@@ -12,6 +12,18 @@ The project follows the versioning strategy described in [API Versioning Strateg
 
 Planned functionality is not part of the currently implemented API contract.
 
+## [1.1.1] — 2026-12-09
+
+### Added
+
+- Added reproducible request and response examples for validation, EDA, forecasting, and customer segmentation.
+- Documented nested analytical response fields, including nullable values, forecast evaluation metrics, and SHAP explanations.
+
+### Documentation
+
+- Updated the integration tutorial with a successful 70-day forecast and an insufficient-history example.
+- Matched OpenAPI error responses to Express, clarified the scope of `/metrics`, and updated the versioning guide to `1.1.1`.
+
 ## [1.1.0] — 2026-12-05
 
 ### Added

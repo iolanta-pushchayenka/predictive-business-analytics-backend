@@ -191,7 +191,7 @@ The OpenAPI specification is validated using Redocly CLI.
 Run:
 
 ```bash
-npx @redocly/cli lint docs/api/openapi.yaml
+npm run docs:lint
 ```
 
 The project-specific validation configuration is stored in `redocly.yaml`.

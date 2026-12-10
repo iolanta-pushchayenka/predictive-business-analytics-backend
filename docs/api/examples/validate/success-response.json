@@ -1,0 +1,230 @@
+{
+    "result": {
+        "preparedRows": [
+            {
+                "recordNumber": 1,
+                "date": "2026-01-01",
+                "amount": "100",
+                "customerId": "C1",
+                "orderId": "O1",
+                "category": "Books",
+                "dateStatus": "valid",
+                "amountStatus": "valid",
+                "validForSales": true
+            },
+            {
+                "recordNumber": 2,
+                "date": "2026-01-04",
+                "amount": "120",
+                "customerId": "C2",
+                "orderId": "O2",
+                "category": "Books",
+                "dateStatus": "valid",
+                "amountStatus": "valid",
+                "validForSales": true
+            },
+            {
+                "recordNumber": 3,
+                "date": "2026-01-05",
+                "amount": "500",
+                "customerId": "C3",
+                "orderId": "O3",
+                "category": "Home",
+                "dateStatus": "valid",
+                "amountStatus": "valid",
+                "validForSales": true
+            },
+            {
+                "recordNumber": 4,
+                "date": "2026-02-08",
+                "amount": "1000",
+                "customerId": "C4",
+                "orderId": "O4",
+                "category": "Home",
+                "dateStatus": "valid",
+                "amountStatus": "valid",
+                "validForSales": true
+            },
+            {
+                "recordNumber": 5,
+                "date": "2026-02-10",
+                "amount": "2000",
+                "customerId": "C5",
+                "orderId": "O5",
+                "category": "Books",
+                "dateStatus": "valid",
+                "amountStatus": "valid",
+                "validForSales": true
+            },
+            {
+                "recordNumber": 6,
+                "date": null,
+                "amount": null,
+                "customerId": "C1",
+                "orderId": "O6",
+                "category": "Books",
+                "dateStatus": "invalid",
+                "amountStatus": "invalid",
+                "validForSales": false
+            }
+        ],
+        "report": {
+            "totalRows": 6,
+            "validDateRows": 5,
+            "validAmountRows": 5,
+            "validSalesRows": 5,
+            "missingDates": 0,
+            "invalidDates": 1,
+            "missingAmounts": 0,
+            "invalidAmounts": 1,
+            "negativeAmounts": 0,
+            "zeroAmounts": 0,
+            "highValueOutlierCount": 0,
+            "missingCustomerIds": 0
+        },
+        "issues": [
+            {
+                "code": "INVALID_DATE",
+                "severity": "error",
+                "recordNumber": 6,
+                "field": "date"
+            },
+            {
+                "code": "INVALID_AMOUNT",
+                "severity": "error",
+                "recordNumber": 6,
+                "field": "amount"
+            }
+        ],
+        "outlierAnalysis": {
+            "status": "unavailable",
+            "reason": "insufficient_sample",
+            "eligibleCount": 5,
+            "q1": null,
+            "q3": null,
+            "iqr": null,
+            "upperThreshold": null
+        },
+        "analysisEligibility": {
+            "overallNetSales": {
+                "status": "available",
+                "reason": null,
+                "unmappedFields": [],
+                "eligibleCount": 5,
+                "excludedCount": 1,
+                "eligibleRecordNumbers": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ],
+                "excludedRecords": [
+                    {
+                        "recordNumber": 6,
+                        "reasons": [
+                            "INVALID_AMOUNT"
+                        ]
+                    }
+                ]
+            },
+            "dailySalesTrends": {
+                "status": "available",
+                "reason": null,
+                "unmappedFields": [],
+                "eligibleCount": 5,
+                "excludedCount": 1,
+                "eligibleRecordNumbers": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ],
+                "excludedRecords": [
+                    {
+                        "recordNumber": 6,
+                        "reasons": [
+                            "INVALID_AMOUNT",
+                            "INVALID_DATE"
+                        ]
+                    }
+                ]
+            },
+            "salesByCategory": {
+                "status": "available",
+                "reason": null,
+                "unmappedFields": [],
+                "eligibleCount": 5,
+                "excludedCount": 1,
+                "eligibleRecordNumbers": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ],
+                "excludedRecords": [
+                    {
+                        "recordNumber": 6,
+                        "reasons": [
+                            "INVALID_AMOUNT"
+                        ]
+                    }
+                ]
+            },
+            "customerLinkedSales": {
+                "status": "available",
+                "reason": null,
+                "unmappedFields": [],
+                "eligibleCount": 5,
+                "excludedCount": 1,
+                "eligibleRecordNumbers": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ],
+                "excludedRecords": [
+                    {
+                        "recordNumber": 6,
+                        "reasons": [
+                            "INVALID_AMOUNT"
+                        ]
+                    }
+                ]
+            },
+            "customerSalesByDate": {
+                "status": "available",
+                "reason": null,
+                "unmappedFields": [],
+                "eligibleCount": 5,
+                "excludedCount": 1,
+                "eligibleRecordNumbers": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ],
+                "excludedRecords": [
+                    {
+                        "recordNumber": 6,
+                        "reasons": [
+                            "INVALID_AMOUNT",
+                            "INVALID_DATE"
+                        ]
+                    }
+                ]
+            }
+        },
+        "integrity": {
+            "status": "passed",
+            "violations": []
+        }
+    },
+    "metrics": {
+        "computationMs": 2.411000000000058
+    }
+}

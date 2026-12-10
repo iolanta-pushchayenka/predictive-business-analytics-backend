@@ -326,46 +326,16 @@ This endpoint calculates statistics and prepares data for visualizations. It hel
 
 **Endpoint:** `POST /api/analyses/forecast`
 
-This endpoint uses historical sales data to predict revenue for the next seven days. It evaluates a linear regression model against a simple baseline to measure forecasting accuracy.
+This endpoint predicts revenue for the next seven days. It evaluates ordinary least squares (OLS) against a na?ve baseline.
 
 **Steps:**
 
-1. Expand `POST /api/analyses/forecast`.
-2. Click **Try it out**.
-3. Enter a JSON request using the following structure:
+1. Expand `POST /api/analyses/forecast` and click **Try it out**.
+2. Select **70 days of sales** from the request examples, or paste the [request JSON](../examples/forecast/success-request.json).
+3. Click **Execute** and confirm **HTTP 200 OK**.
+4. Select **Insufficient sales history** or paste the [two-day request](../examples/forecast/invalid-request.json). Execute again and confirm **HTTP 422 Unprocessable Content**.
 
-```json
-{
-    "columns": ["Date", "Sales"],
-    "rows": [
-        {
-            "Date": "2026-01-01",
-            "Sales": "120.50"
-        },
-        {
-            "Date": "2026-01-02",
-            "Sales": "130.00"
-        }
-    ],
-    "mapping": {
-        "date": "Date",
-        "amount": "Sales"
-    },
-    "formats": {
-        "date": "YMD_DASH",
-        "amount": "dot",
-        "twoDigitYearCentury": 2000
-    }
-}
-```
-
-4. Replace the two example rows with a sufficient history of daily sales.
-5. Click **Execute**.
-6. Confirm **HTTP 200 OK** for a dataset with sufficient usable history.
-
-**Expected result:** The response contains a seven-day forecast, model evaluation results, data quality information, and computation time.
-
-**Note:** The two-row example shows the request format only. It is not sufficient for forecasting and will return HTTP 422. Use a longer historical dataset when testing this endpoint.
+**Expected result:** The [200 response](../examples/forecast/success-response.json) contains seven OLS and seven na?ve predictions, validation and test metrics, SHAP feature importance and an explanation for each future date. The [422 response](../examples/forecast/invalid-response.json) explains that the time series is too short for evaluation.
 
 ### 8.4. Customer Segmentation
 
@@ -449,6 +419,17 @@ This endpoint divides customers into groups based on how recently they purchased
 ```
 
 The example contains five customers. Larger datasets provide a more useful basis for customer segmentation.
+
+**Request and response examples**
+
+| Operation | Successful request and response | Invalid request and response |
+| --------- | ------------------------------- | ---------------------------- |
+| Dataset validation | [Request](../examples/validate/success-request.json) ? [200 response](../examples/validate/success-response.json) | [Unknown CSV column](../examples/validate/invalid-request.json) ? [400 response](../examples/validate/invalid-response.json) |
+| EDA | [Request](../examples/eda/success-request.json) ? [200 response](../examples/eda/success-response.json) | [Unsupported amount format](../examples/eda/invalid-request.json) ? [400 response](../examples/eda/invalid-response.json) |
+| Forecasting | [Request](../examples/forecast/success-request.json) ? [200 response](../examples/forecast/success-response.json) | [Insufficient sales history](../examples/forecast/invalid-request.json) ? [422 response](../examples/forecast/invalid-response.json) |
+| Customer segmentation | [Request](../examples/segmentation/success-request.json) ? [200 response](../examples/segmentation/success-response.json) | [Invalid manual K](../examples/segmentation/invalid-request.json) ? [400 response](../examples/segmentation/invalid-response.json) |
+
+Swagger UI also includes EDA without order or customer mappings and segmentation with manual K selection. Those responses demonstrate nullable fields.
 
 ### 8.5. Common Response Codes
 

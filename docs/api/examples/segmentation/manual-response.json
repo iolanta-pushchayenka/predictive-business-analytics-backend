@@ -1,0 +1,250 @@
+{
+    "segmentation": {
+        "customers": [
+            {
+                "customerId": "C1",
+                "recency": 40,
+                "frequency": 1,
+                "monetary": 100,
+                "cluster": 1
+            },
+            {
+                "customerId": "C2",
+                "recency": 37,
+                "frequency": 1,
+                "monetary": 120,
+                "cluster": 1
+            },
+            {
+                "customerId": "C3",
+                "recency": 36,
+                "frequency": 1,
+                "monetary": 500,
+                "cluster": 1
+            },
+            {
+                "customerId": "C4",
+                "recency": 2,
+                "frequency": 1,
+                "monetary": 1000,
+                "cluster": 0
+            },
+            {
+                "customerId": "C5",
+                "recency": 0,
+                "frequency": 1,
+                "monetary": 2000,
+                "cluster": 0
+            }
+        ],
+        "clusterSizes": [
+            2,
+            3
+        ],
+        "profiles": [
+            {
+                "cluster": 0,
+                "customerCount": 2,
+                "percentage": 40,
+                "averageRecency": 1,
+                "averageFrequency": 1,
+                "averageMonetary": 1500,
+                "totalMonetary": 3000,
+                "label": "Higher-spending customers",
+                "description": "More recent purchases, order frequency close to the average, and higher historical spending compared with the overall customer average.",
+                "relativeRfm": {
+                    "recency": "low",
+                    "frequency": "average",
+                    "monetary": "high"
+                }
+            },
+            {
+                "cluster": 1,
+                "customerCount": 3,
+                "percentage": 60,
+                "averageRecency": 37.666666666666664,
+                "averageFrequency": 1,
+                "averageMonetary": 240,
+                "totalMonetary": 720,
+                "label": "Customers with older purchases",
+                "description": "Older last purchases, order frequency close to the average, and lower historical spending compared with the overall customer average.",
+                "relativeRfm": {
+                    "recency": "high",
+                    "frequency": "average",
+                    "monetary": "low"
+                }
+            }
+        ],
+        "centroids": [
+            [
+                -1.220716094450807,
+                0,
+                1.0677114120451754
+            ],
+            [
+                0.8138107296338714,
+                0,
+                -0.7118076080301169
+            ]
+        ],
+        "featureNames": [
+            "recency",
+            "frequency",
+            "monetary"
+        ],
+        "featureStatistics": {
+            "recency": {
+                "mean": 23,
+                "std": 18.022208521710095
+            },
+            "frequency": {
+                "mean": 1,
+                "std": 0
+            },
+            "monetary": {
+                "mean": 744,
+                "std": 708.0564949211326
+            }
+        },
+        "metrics": {
+            "inertia": 1.2328151911242222,
+            "silhouetteScore": 0.6898204839196114,
+            "iterations": 2,
+            "converged": true
+        },
+        "settings": {
+            "mode": "manual",
+            "k": 2,
+            "seed": 42,
+            "maxIterations": 100,
+            "tolerance": 0.000001
+        },
+        "evaluation": null,
+        "dataQuality": {
+            "totalRows": 5,
+            "eligibleRows": 5,
+            "excludedRows": 0,
+            "exclusions": {
+                "invalidDate": 0,
+                "invalidAmount": 0,
+                "nonPositiveAmount": 0,
+                "missingCustomerId": 0,
+                "missingOrderId": 0
+            },
+            "customerCount": 5,
+            "referenceDate": "2026-02-10"
+        }
+    },
+    "dataQuality": {
+        "report": {
+            "totalRows": 5,
+            "validDateRows": 5,
+            "validAmountRows": 5,
+            "validSalesRows": 5,
+            "missingDates": 0,
+            "invalidDates": 0,
+            "missingAmounts": 0,
+            "invalidAmounts": 0,
+            "negativeAmounts": 0,
+            "zeroAmounts": 0,
+            "highValueOutlierCount": 0,
+            "missingCustomerIds": 0
+        },
+        "issues": [],
+        "outlierAnalysis": {
+            "status": "unavailable",
+            "reason": "insufficient_sample",
+            "eligibleCount": 5,
+            "q1": null,
+            "q3": null,
+            "iqr": null,
+            "upperThreshold": null
+        },
+        "analysisEligibility": {
+            "overallNetSales": {
+                "status": "available",
+                "reason": null,
+                "unmappedFields": [],
+                "eligibleCount": 5,
+                "excludedCount": 0,
+                "eligibleRecordNumbers": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ],
+                "excludedRecords": []
+            },
+            "dailySalesTrends": {
+                "status": "available",
+                "reason": null,
+                "unmappedFields": [],
+                "eligibleCount": 5,
+                "excludedCount": 0,
+                "eligibleRecordNumbers": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ],
+                "excludedRecords": []
+            },
+            "salesByCategory": {
+                "status": "available",
+                "reason": null,
+                "unmappedFields": [],
+                "eligibleCount": 5,
+                "excludedCount": 0,
+                "eligibleRecordNumbers": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ],
+                "excludedRecords": []
+            },
+            "customerLinkedSales": {
+                "status": "available",
+                "reason": null,
+                "unmappedFields": [],
+                "eligibleCount": 5,
+                "excludedCount": 0,
+                "eligibleRecordNumbers": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ],
+                "excludedRecords": []
+            },
+            "customerSalesByDate": {
+                "status": "available",
+                "reason": null,
+                "unmappedFields": [],
+                "eligibleCount": 5,
+                "excludedCount": 0,
+                "eligibleRecordNumbers": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ],
+                "excludedRecords": []
+            }
+        },
+        "integrity": {
+            "status": "passed",
+            "violations": []
+        }
+    },
+    "metrics": {
+        "preparationMs": 0.19169999999940046,
+        "segmentationMs": 0.5117000000027474,
+        "totalMs": 0.7242000000005646
+    }
+}

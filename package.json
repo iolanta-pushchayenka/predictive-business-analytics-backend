@@ -9,6 +9,7 @@
         "dev": "nodemon server.js",
         "test": "vitest run",
         "test:watch": "vitest",
+        "docs:lint": "npx --yes @redocly/cli@2.89.0 lint docs/api/openapi.yaml",
         "lint": "eslint .",
         "test:coverage": "vitest run --coverage",
         "format": "prettier --write \"src/**/*.{js,cjs}\" \"tests/**/*.{js,cjs}\" \"*.js\" \"config/**/*.cjs\"",

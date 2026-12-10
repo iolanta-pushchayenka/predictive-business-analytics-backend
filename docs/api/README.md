@@ -6,7 +6,7 @@ This directory contains the API documentation for the **Predictive Business Anal
 
 The backend is developed using Node.js and Express.js, with PostgreSQL for data storage and Sequelize ORM for database operations.
 
-The current API provides user authentication, dataset validation, exploratory data analysis (EDA), and sales forecasting. Analytical calculations are performed using the shared `analytics-core` library.
+The current API provides user authentication, dataset validation, exploratory data analysis (EDA), sales forecasting, and customer segmentation. Analytical calculations are performed using the shared `analytics-core` library.
 
 The API follows REST principles and is documented using the OpenAPI 3.1.0 specification.
 
@@ -53,6 +53,8 @@ The currently implemented API provides the following operations:
 
 Protected endpoints require JWT Bearer authentication using the `Authorization` header.
 
+`GET /metrics` is an operational endpoint for the Prometheus-compatible monitoring collector. It requires a separate monitoring Bearer token and is outside the public OpenAPI specification.
+
 ### Analytical API Requests
 
 The four analytical endpoints accept the same JSON request structure:
@@ -82,10 +84,6 @@ The backend validates the request before performing calculations. Requests are l
 
 Forecasting requires sufficient usable sales history. Requests with insufficient data or an excessive calendar span may return HTTP `422 Unprocessable Content`. The supported calendar span is limited to 1,827 days.
 
-All three analytical endpoints currently perform calculations without persisting the uploaded CSV data or saving analysis results to the database.
-
-Detailed request and response definitions are available in [openapi.yaml](openapi.yaml).
-
 **Customer Segmentation**
 
 `POST /api/analyses/segmentation` performs RFM-based customer clustering using K-means.
@@ -94,6 +92,8 @@ The endpoint supports automatic K selection using Silhouette Score and manual se
 
 Customer ID and Order ID mappings are required. Segmentation supports up to 2,000 eligible customers.
 
+EDA, forecasting, and segmentation return results without storing the source data or calculation results. Detailed request and response definitions are available in [openapi.yaml](openapi.yaml).
+
 ## API Validation
 
 The OpenAPI specification is maintained in `docs/api/openapi.yaml`.
@@ -101,16 +101,18 @@ The OpenAPI specification is maintained in `docs/api/openapi.yaml`.
 It can be validated using Redocly CLI from the backend project root:
 
 ```bash
-npx @redocly/cli lint docs/api/openapi.yaml
+npm run docs:lint
 ```
 
 Project-specific linting configuration is defined in `redocly.yaml` at the repository root.
 
-The current OpenAPI specification has successfully passed Redocly validation.
+Backend CI runs Redocly and checks the documented analytics examples against HTTP responses from Express. To run the example tests locally:
+
+```bash
+npm test -- tests/integration/openapi-examples.test.js
+```
 
 ## Current Scope and Planned API Endpoints
-
-The currently implemented backend supports authentication, dataset preparation, EDA, forecasting and segmentaion.
 
 The following endpoints remain planned for future development:
 
@@ -119,7 +121,7 @@ The following endpoints remain planned for future development:
 | GET    | `/api/analyses`     | Retrieve the authenticated user's saved analysis history |
 | GET    | `/api/analyses/:id` | Retrieve saved analysis results                          |     |
 
-**Note:** These endpoints are preliminary and have not yet been implemented. Their paths and request/response schemas may change during development. Only implemented endpoints are included in the current OpenAPI specification.
+**Note:** These endpoints are preliminary and have not yet been implemented. Their paths and request/response schemas may change during development. The OpenAPI specification covers the current public API.
 
 Client-side analysis is performed locally in the browser without sending source CSV data or calculated results to the backend for storage.
 
@@ -159,10 +161,6 @@ This approach helps keep the documentation consistent with the implemented API.
 
 ### Current Limitations
 
-The OpenAPI specification documents all currently implemented HTTP endpoints. Some nested analytical response structures are described at a general level and may be refined as the public API contract is finalized.
-
-Analysis history and customer segmentation endpoints have not yet been implemented.
-
-Automated API contract testing and a dedicated documentation CI pipeline have not yet been implemented.
+The OpenAPI specification documents the public endpoints under `/api`. Analysis History remains planned.
 
 The API currently provides a single documented contract version and does not support multiple concurrently maintained API versions.

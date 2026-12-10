@@ -1,0 +1,85 @@
+{
+    "columns": [
+        "Date",
+        "Sales",
+        "Customer",
+        "Order",
+        "Category",
+        "Quantity",
+        "Unit Price",
+        "Tax Rate"
+    ],
+    "rows": [
+        {
+            "Date": "2026-01-01",
+            "Sales": "100",
+            "Customer": "C1",
+            "Order": "O1",
+            "Category": "Books",
+            "Quantity": "2",
+            "Unit Price": "50",
+            "Tax Rate": "1"
+        },
+        {
+            "Date": "2026-01-04",
+            "Sales": "120",
+            "Customer": "C2",
+            "Order": "O2",
+            "Category": "Books",
+            "Quantity": "3",
+            "Unit Price": "22",
+            "Tax Rate": "1.0"
+        },
+        {
+            "Date": "2026-01-05",
+            "Sales": "500",
+            "Customer": "C3",
+            "Order": "O3",
+            "Category": "Home",
+            "Quantity": "4",
+            "Unit Price": "125",
+            "Tax Rate": "1.00"
+        },
+        {
+            "Date": "2026-02-08",
+            "Sales": "1000",
+            "Customer": "C4",
+            "Order": "O4",
+            "Category": "Home",
+            "Quantity": "5",
+            "Unit Price": "200",
+            "Tax Rate": "1"
+        },
+        {
+            "Date": "2026-02-10",
+            "Sales": "2000",
+            "Customer": "C5",
+            "Order": "O5",
+            "Category": "Books",
+            "Quantity": "6",
+            "Unit Price": "333",
+            "Tax Rate": "1.0"
+        },
+        {
+            "Date": "invalid",
+            "Sales": "bad",
+            "Customer": "C1",
+            "Order": "O6",
+            "Category": "Books",
+            "Quantity": null,
+            "Unit Price": null,
+            "Tax Rate": null
+        }
+    ],
+    "mapping": {
+        "date": "Date",
+        "amount": "Sales",
+        "customerId": "Customer",
+        "orderId": "Order",
+        "category": "Category"
+    },
+    "formats": {
+        "date": "YMD_DASH",
+        "amount": "dot"
+    }
+}

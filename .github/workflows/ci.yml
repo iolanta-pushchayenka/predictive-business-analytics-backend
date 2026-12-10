@@ -34,6 +34,9 @@ jobs:
             - name: Check Prettier formatting
               run: npm run format:check
 
+            - name: Validate OpenAPI specification
+              run: npm run docs:lint
+
             - name: Audit dependencies
               run: npm audit --audit-level=high
 
