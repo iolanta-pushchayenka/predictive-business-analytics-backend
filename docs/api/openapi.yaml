@@ -5,10 +5,10 @@ info:
     title: Predictive Business Analytics API
     version: 1.1.1
     description: >
-        REST API for the Predictive Business Analytics web platform.
-        Supports authentication, dataset validation, exploratory data
-        analysis, sales forecasting, and RFM-based customer segmentation.
-        Analytical calculations use the shared analytics-core library.
+        REST API for the Predictive Business Analytics web platform. Supports
+        authentication, dataset validation, exploratory data analysis, sales
+        forecasting, and RFM-based customer segmentation. Analytical calculations
+        use the shared analytics-core library.
 
 # Available API servers
 servers:
@@ -38,8 +38,8 @@ paths:
             security: []
             summary: Check API availability
             description: >
-                Returns the current HTTP application status.
-                This endpoint does not check database connectivity.
+                Returns the current HTTP application status. This endpoint does not
+                check database connectivity.
             operationId: getHealth
             responses:
                 "200":
@@ -66,10 +66,9 @@ paths:
                 - Authentication
             summary: Register a new user
             description: >
-                Creates a new user account, securely hashes the password
-                using Argon2id, and returns the user profile and a JWT.
-                This endpoint does not require authentication.
-                Requests are subject to rate limiting.
+                Creates a new user account, securely hashes the password using Argon2id,
+                and returns the user profile and a JWT. This endpoint does not require
+                authentication. Requests are subject to rate limiting.
             operationId: registerUser
             security: []
 
@@ -146,10 +145,9 @@ paths:
                 - Authentication
             summary: Log in an existing user
             description: >
-                Authenticates a user with their email and password.
-                If the credentials are valid, returns the user profile
-                and a JWT access token. This endpoint is public
-                and subject to rate limiting.
+                Authenticates a user with their email and password. If the credentials
+                are valid, returns the user profile and a JWT access token. This
+                endpoint is public and subject to rate limiting.
             operationId: loginUser
             security: []
 
@@ -226,9 +224,9 @@ paths:
                 - Authentication
             summary: Get current user profile
             description: >
-                Returns the profile of the currently authenticated user.
-                Requires a valid JWT access token in the Authorization header.
-                The user is identified by the sub claim in the token.
+                Returns the profile of the currently authenticated user. Requires a
+                valid JWT access token in the Authorization header. The user is
+                identified by the sub claim in the token.
             operationId: getCurrentUser
             security:
                 - bearerAuth: []
@@ -249,8 +247,8 @@ paths:
 
                 "401":
                     description: >
-                        Authentication token is missing, invalid, expired,
-                        or the associated user no longer exists.
+                        Authentication token is missing, invalid, expired, or the associated
+                        user no longer exists.
                     content:
                         application/json:
                             schema:
@@ -304,8 +302,8 @@ paths:
             requestBody:
                 required: true
                 description: >
-                    Parsed CSV rows, original column names, selected mapping,
-                    and parsing formats.
+                    Parsed CSV rows, original column names, selected mapping, and parsing
+                    formats.
                 content:
                     application/json:
                         schema:
@@ -618,6 +616,18 @@ paths:
                                                           reasons:
                                                               - INVALID_AMOUNT
                                                               - INVALID_DATE
+                                                salesForecasting:
+                                                    status: unavailable
+                                                    reason: forecast_preparation_failed
+                                                    eligibleCount: 5
+                                                    excludedCount: 1
+                                                customerSegmentation:
+                                                    status: available
+                                                    reason: null
+                                                    eligibleCount: 5
+                                                    excludedCount: 1
+                                                    customerCount: 5
+                                                    distinctFeatureCount: 5
                                             integrity:
                                                 status: passed
                                                 violations: []
@@ -626,8 +636,8 @@ paths:
 
                 "400":
                     description: >
-                        Invalid request structure, CSV rows, column mapping,
-                        or format settings.
+                        Invalid request structure, CSV rows, column mapping, or format
+                        settings.
                     content:
                         application/json:
                             schema:
@@ -646,8 +656,8 @@ paths:
                                 $ref: "#/components/schemas/ErrorResponse"
                 "413":
                     description: >
-                        Dataset exceeds 50,000 rows or 100 columns,
-                        or request body exceeds 10 MB.
+                        Dataset exceeds 50,000 rows or 100 columns, or request body exceeds
+                        10 MB.
                     content:
                         application/json:
                             schema:
@@ -677,17 +687,17 @@ paths:
                 - Analytics
             summary: Calculate exploratory data analysis
             description: >
-                Validates and prepares the dataset, then calculates exploratory
-                data analysis using analytics-core. Returns EDA output,
-                data-quality information, and computation timings.
+                Validates and prepares the dataset, then calculates exploratory data
+                analysis using analytics-core. Returns EDA output, data-quality
+                information, and computation timings.
             operationId: calculateEdaAnalysis
             security:
                 - bearerAuth: []
             requestBody:
                 required: true
                 description: >
-                    Parsed CSV rows, original column names, selected mapping,
-                    and parsing formats.
+                    Parsed CSV rows, original column names, selected mapping, and parsing
+                    formats.
                 content:
                     application/json:
                         schema:
@@ -847,6 +857,18 @@ paths:
                                             numberOfOrders: 5
                                             averageOrderValue: "744.00"
                                             uniqueCustomers: 5
+                                            revenueConcentration:
+                                                status: available
+                                                reason: null
+                                                customerCount: 5
+                                                top20Count: 1
+                                                remainingCount: 4
+                                                top20Revenue: 2000
+                                                remainingRevenue: 1720
+                                                totalRevenue: 3720
+                                                top20RevenuePercent: 53.763440860215056
+                                                remainingRevenuePercent: 46.236559139784944
+                                                customersFor80Percent: 2
                                             monthlyChanges:
                                                 currentMonth: 2026-02
                                                 previousMonth: 2026-01
@@ -860,11 +882,82 @@ paths:
                                                   revenue: 720
                                                 - month: 2026-02
                                                   revenue: 3000
+                                            dailySales:
+                                                - date: 2026-01-01
+                                                  revenue: 100
+                                                - date: 2026-01-04
+                                                  revenue: 120
+                                                - date: 2026-01-05
+                                                  revenue: 500
+                                                - date: 2026-02-08
+                                                  revenue: 1000
+                                                - date: 2026-02-10
+                                                  revenue: 2000
+                                            salesPerformanceHeatmap:
+                                                - year: 2026
+                                                  month: 1
+                                                  weekdayIndex: 0
+                                                  totalRevenue: 500
+                                                  averageRevenue: 500
+                                                  daysCount: 1
+                                                - year: 2026
+                                                  month: 1
+                                                  weekdayIndex: 3
+                                                  totalRevenue: 100
+                                                  averageRevenue: 100
+                                                  daysCount: 1
+                                                - year: 2026
+                                                  month: 1
+                                                  weekdayIndex: 6
+                                                  totalRevenue: 120
+                                                  averageRevenue: 120
+                                                  daysCount: 1
+                                                - year: 2026
+                                                  month: 2
+                                                  weekdayIndex: 1
+                                                  totalRevenue: 2000
+                                                  averageRevenue: 2000
+                                                  daysCount: 1
+                                                - year: 2026
+                                                  month: 2
+                                                  weekdayIndex: 6
+                                                  totalRevenue: 1000
+                                                  averageRevenue: 1000
+                                                  daysCount: 1
                                             salesByCategory:
                                                 - category: Books
                                                   revenue: 2220
                                                 - category: Home
                                                   revenue: 1500
+                                            monthlySalesByCategory:
+                                                - month: 2026-01
+                                                  category: Books
+                                                  revenue: 220
+                                                - month: 2026-01
+                                                  category: Home
+                                                  revenue: 500
+                                                - month: 2026-02
+                                                  category: Books
+                                                  revenue: 2000
+                                                - month: 2026-02
+                                                  category: Home
+                                                  revenue: 1000
+                                            dailySalesByCategory:
+                                                - date: 2026-01-01
+                                                  category: Books
+                                                  revenue: 100
+                                                - date: 2026-01-04
+                                                  category: Books
+                                                  revenue: 120
+                                                - date: 2026-01-05
+                                                  category: Home
+                                                  revenue: 500
+                                                - date: 2026-02-08
+                                                  category: Home
+                                                  revenue: 1000
+                                                - date: 2026-02-10
+                                                  category: Books
+                                                  revenue: 2000
                                             salesDistribution:
                                                 - range: 100–480
                                                   axisLabel: "480"
@@ -1062,6 +1155,18 @@ paths:
                                                           reasons:
                                                               - INVALID_AMOUNT
                                                               - INVALID_DATE
+                                                salesForecasting:
+                                                    status: unavailable
+                                                    reason: forecast_preparation_failed
+                                                    eligibleCount: 5
+                                                    excludedCount: 1
+                                                customerSegmentation:
+                                                    status: available
+                                                    reason: null
+                                                    eligibleCount: 5
+                                                    excludedCount: 1
+                                                    customerCount: 5
+                                                    distinctFeatureCount: 5
                                             integrity:
                                                 status: passed
                                                 violations: []
@@ -1077,6 +1182,9 @@ paths:
                                             numberOfOrders: null
                                             averageOrderValue: null
                                             uniqueCustomers: null
+                                            revenueConcentration:
+                                                status: unavailable
+                                                reason: missing_customer_mapping
                                             monthlyChanges:
                                                 currentMonth: 2026-02
                                                 previousMonth: 2026-01
@@ -1090,7 +1198,51 @@ paths:
                                                   revenue: 720
                                                 - month: 2026-02
                                                   revenue: 3000
+                                            dailySales:
+                                                - date: 2026-01-01
+                                                  revenue: 100
+                                                - date: 2026-01-04
+                                                  revenue: 120
+                                                - date: 2026-01-05
+                                                  revenue: 500
+                                                - date: 2026-02-08
+                                                  revenue: 1000
+                                                - date: 2026-02-10
+                                                  revenue: 2000
+                                            salesPerformanceHeatmap:
+                                                - year: 2026
+                                                  month: 1
+                                                  weekdayIndex: 0
+                                                  totalRevenue: 500
+                                                  averageRevenue: 500
+                                                  daysCount: 1
+                                                - year: 2026
+                                                  month: 1
+                                                  weekdayIndex: 3
+                                                  totalRevenue: 100
+                                                  averageRevenue: 100
+                                                  daysCount: 1
+                                                - year: 2026
+                                                  month: 1
+                                                  weekdayIndex: 6
+                                                  totalRevenue: 120
+                                                  averageRevenue: 120
+                                                  daysCount: 1
+                                                - year: 2026
+                                                  month: 2
+                                                  weekdayIndex: 1
+                                                  totalRevenue: 2000
+                                                  averageRevenue: 2000
+                                                  daysCount: 1
+                                                - year: 2026
+                                                  month: 2
+                                                  weekdayIndex: 6
+                                                  totalRevenue: 1000
+                                                  averageRevenue: 1000
+                                                  daysCount: 1
                                             salesByCategory: []
+                                            monthlySalesByCategory: []
+                                            dailySalesByCategory: []
                                             salesDistribution:
                                                 - range: 100–480
                                                   axisLabel: "480"
@@ -1266,6 +1418,19 @@ paths:
                                                     excludedCount: 6
                                                     eligibleRecordNumbers: []
                                                     excludedRecords: []
+                                                salesForecasting:
+                                                    status: unavailable
+                                                    reason: forecast_preparation_failed
+                                                    eligibleCount: 5
+                                                    excludedCount: 1
+                                                customerSegmentation:
+                                                    status: unavailable
+                                                    reason: unmapped_required_fields
+                                                    unmappedFields:
+                                                        - customerId
+                                                        - orderId
+                                                    eligibleCount: 0
+                                                    excludedCount: 6
                                             integrity:
                                                 status: passed
                                                 violations: []
@@ -1276,8 +1441,8 @@ paths:
 
                 "400":
                     description: >
-                        Invalid request structure, CSV rows, column mapping,
-                        or format settings.
+                        Invalid request structure, CSV rows, column mapping, or format
+                        settings.
                     content:
                         application/json:
                             schema:
@@ -1296,8 +1461,8 @@ paths:
                                 $ref: "#/components/schemas/ErrorResponse"
                 "413":
                     description: >
-                        Dataset exceeds 50,000 rows or 100 columns,
-                        or request body exceeds 10 MB.
+                        Dataset exceeds 50,000 rows or 100 columns, or request body exceeds
+                        10 MB.
                     content:
                         application/json:
                             schema:
@@ -1328,17 +1493,17 @@ paths:
             summary: Forecast sales revenue
             description: >
                 Validates and prepares the dataset, selects eligible daily sales
-                records, and calculates sales forecasts using analytics-core.
-                The eligible calendar span may not exceed 1827 days.
-                Insufficient or unusable history returns HTTP 422.
+                records, and calculates sales forecasts using analytics-core. The
+                eligible calendar span may not exceed 1827 days. Insufficient or
+                unusable history returns HTTP 422.
             operationId: forecastAnalysis
             security:
                 - bearerAuth: []
             requestBody:
                 required: true
                 description: >
-                    Parsed CSV rows, original column names, selected mapping,
-                    and parsing formats.
+                    Parsed CSV rows, original column names, selected mapping, and parsing
+                    formats.
                 content:
                     application/json:
                         schema:
@@ -1518,8 +1683,7 @@ paths:
             responses:
                 "200":
                     description: >
-                        Sales forecasts, evaluation results,
-                        and data-quality information.
+                        Sales forecasts, evaluation results, and data-quality information.
                     content:
                         application/json:
                             schema:
@@ -2210,6 +2374,23 @@ paths:
                                                     excludedCount: 70
                                                     eligibleRecordNumbers: []
                                                     excludedRecords: []
+                                                salesForecasting:
+                                                    status: available
+                                                    reason: null
+                                                    eligibleCount: 70
+                                                    excludedCount: 0
+                                                    dailyObservations: 70
+                                                    trainDays: 49
+                                                    validationDays: 10
+                                                    testDays: 11
+                                                customerSegmentation:
+                                                    status: unavailable
+                                                    reason: unmapped_required_fields
+                                                    unmappedFields:
+                                                        - customerId
+                                                        - orderId
+                                                    eligibleCount: 0
+                                                    excludedCount: 70
                                             integrity:
                                                 status: passed
                                                 violations: []
@@ -2220,8 +2401,8 @@ paths:
 
                 "400":
                     description: >
-                        Invalid request structure, CSV rows, column mapping,
-                        or format settings.
+                        Invalid request structure, CSV rows, column mapping, or format
+                        settings.
                     content:
                         application/json:
                             schema:
@@ -2234,8 +2415,8 @@ paths:
                                 $ref: "#/components/schemas/ErrorResponse"
                 "413":
                     description: >
-                        Dataset exceeds 50,000 rows or 100 columns,
-                        or request body exceeds 10 MB.
+                        Dataset exceeds 50,000 rows or 100 columns, or request body exceeds
+                        10 MB.
                     content:
                         application/json:
                             schema:
@@ -2254,8 +2435,8 @@ paths:
                     $ref: "#/components/responses/UnsupportedJsonBody"
                 "422":
                     description: >
-                        Insufficient or unusable sales history,
-                        including a calendar span over 1827 days.
+                        Insufficient or unusable sales history, including a calendar span
+                        over 1827 days.
                     content:
                         application/json:
                             schema:
@@ -2279,14 +2460,12 @@ paths:
                 - Analytics
             summary: Segment customers using RFM and K-means
             description: >
-                Validates and prepares CSV data, calculates customer
-                Recency, Frequency and Monetary features, standardizes
-                them using Z-score, and applies K-means clustering.
-                Supports automatic K selection by Silhouette Score
-                and manual K selection from 2 to 5.
-                Requires Customer ID and Order ID mappings.
-                Supports up to 2000 eligible customers.
-                Does not persist the uploaded CSV or analysis results.
+                Validates and prepares CSV data, calculates customer Recency, Frequency
+                and Monetary features, standardizes them using Z-score, and applies
+                K-means clustering. Supports automatic K selection by Silhouette Score
+                and manual K selection from 2 to 5. Requires Customer ID and Order ID
+                mappings. Supports up to 2000 eligible customers. Does not persist the
+                uploaded CSV or analysis results.
             operationId: segmentationAnalysis
             security:
                 - bearerAuth: []
@@ -2469,8 +2648,10 @@ paths:
                                                   averageMonetary: 1500
                                                   totalMonetary: 3000
                                                   label: Higher-spending customers
-                                                  description: More recent purchases, order frequency close to the average, and higher historical
-                                                      spending compared with the overall customer average.
+                                                  description:
+                                                      More recent purchases, order frequency close to the average, and
+                                                      higher historical spending compared with the overall
+                                                      customer average.
                                                   relativeRfm:
                                                       recency: low
                                                       frequency: average
@@ -2483,8 +2664,10 @@ paths:
                                                   averageMonetary: 240
                                                   totalMonetary: 720
                                                   label: Customers with older purchases
-                                                  description: Older last purchases, order frequency close to the average, and lower historical
-                                                      spending compared with the overall customer average.
+                                                  description:
+                                                      Older last purchases, order frequency close to the average, and
+                                                      lower historical spending compared with the overall
+                                                      customer average.
                                                   relativeRfm:
                                                       recency: high
                                                       frequency: average
@@ -2682,6 +2865,18 @@ paths:
                                                         - 4
                                                         - 5
                                                     excludedRecords: []
+                                                salesForecasting:
+                                                    status: unavailable
+                                                    reason: forecast_preparation_failed
+                                                    eligibleCount: 5
+                                                    excludedCount: 0
+                                                customerSegmentation:
+                                                    status: available
+                                                    reason: null
+                                                    eligibleCount: 5
+                                                    excludedCount: 0
+                                                    customerCount: 5
+                                                    distinctFeatureCount: 5
                                             integrity:
                                                 status: passed
                                                 violations: []
@@ -2731,8 +2926,10 @@ paths:
                                                   averageMonetary: 1500
                                                   totalMonetary: 3000
                                                   label: Higher-spending customers
-                                                  description: More recent purchases, order frequency close to the average, and higher historical
-                                                      spending compared with the overall customer average.
+                                                  description:
+                                                      More recent purchases, order frequency close to the average, and
+                                                      higher historical spending compared with the overall
+                                                      customer average.
                                                   relativeRfm:
                                                       recency: low
                                                       frequency: average
@@ -2745,8 +2942,10 @@ paths:
                                                   averageMonetary: 240
                                                   totalMonetary: 720
                                                   label: Customers with older purchases
-                                                  description: Older last purchases, order frequency close to the average, and lower historical
-                                                      spending compared with the overall customer average.
+                                                  description:
+                                                      Older last purchases, order frequency close to the average, and
+                                                      lower historical spending compared with the overall
+                                                      customer average.
                                                   relativeRfm:
                                                       recency: high
                                                       frequency: average
@@ -2885,6 +3084,18 @@ paths:
                                                         - 4
                                                         - 5
                                                     excludedRecords: []
+                                                salesForecasting:
+                                                    status: unavailable
+                                                    reason: forecast_preparation_failed
+                                                    eligibleCount: 5
+                                                    excludedCount: 0
+                                                customerSegmentation:
+                                                    status: available
+                                                    reason: null
+                                                    eligibleCount: 5
+                                                    excludedCount: 0
+                                                    customerCount: 5
+                                                    distinctFeatureCount: 5
                                             integrity:
                                                 status: passed
                                                 violations: []
@@ -2914,8 +3125,8 @@ paths:
 
                 "413":
                     description: >
-                        Request exceeds 50000 rows, 100 columns,
-                        or the 10 MB JSON payload limit.
+                        Request exceeds 50000 rows, 100 columns, or the 10 MB JSON payload
+                        limit.
                     content:
                         application/json:
                             schema:
@@ -2935,9 +3146,9 @@ paths:
 
                 "422":
                     description: >
-                        Insufficient usable customer data, insufficient
-                        distinct RFM points, or more than 2000
-                        eligible customers.
+                        Fewer than 2 or more than 2000 eligible customers, insufficient
+                        distinct RFM points, K exceeding the customer count, failure to
+                        initialize or repair clusters, or no converged automatic solution.
                     content:
                         application/json:
                             schema:
@@ -2982,8 +3193,8 @@ components:
 
         AuthenticationRateLimited:
             description: >
-                Registration and login share a limit of 20 requests per IP
-                within 15 minutes.
+                Registration and login share a limit of 20 requests per IP within 15
+                minutes.
             headers:
                 Retry-After:
                     description: Seconds until the rate limit resets
@@ -3029,8 +3240,9 @@ components:
                     type: string
                     format: email
                     description: >
-                        User email address. Valid emails are converted to
-                        lowercase. Surrounding whitespace is not accepted.
+                        The server trims surrounding whitespace and converts the address
+                        to lowercase before validation. The normalized email address
+                        must contain at most 255 characters.
                     examples:
                         - user@example.com
 
@@ -3096,9 +3308,9 @@ components:
         AnalysisRequest:
             type: object
             description: >
-                The parsed CSV payload shared by validation, EDA, and forecasting.
-                Rows and columns must be nonempty; the server rejects additional
-                row keys, duplicate column names, and unsupported formats.
+                The parsed CSV payload shared by validation, EDA, and forecasting. Rows
+                and columns must be nonempty; the server rejects additional row keys,
+                duplicate column names, and unsupported formats.
             required:
                 - rows
                 - columns
@@ -3108,9 +3320,11 @@ components:
                 rows:
                     type: array
                     description: >
-                        CSV records keyed by names included in columns;
-                        each value is a string, finite number, or null.
-                        Maximum 50,000 rows.
+                        CSV records keyed by names included in columns; each value is a
+                        string, finite number, or null. Maximum 50,000 rows.
+                        Send amounts as strings in the selected format. Numeric cells
+                        pass structural validation but receive an invalid amount status
+                        during normalization.
                     minItems: 1
                     maxItems: 50000
                     items:
@@ -3124,8 +3338,7 @@ components:
                 columns:
                     type: array
                     description: >
-                        Unique, nonblank original CSV column names.
-                        Maximum 100 columns.
+                        Unique, nonblank original CSV column names. Maximum 100 columns.
                     minItems: 1
                     maxItems: 100
                     uniqueItems: true
@@ -3136,10 +3349,9 @@ components:
                 mapping:
                     type: object
                     description: >
-                        Mapping of business fields to existing CSV columns.
-                        date and amount are required; other supported fields
-                        are optional. Values must reference distinct existing
-                        column names.
+                        Mapping of business fields to existing CSV columns. date and amount
+                        are required; other supported fields are optional. Values must
+                        reference distinct existing column names.
                     required:
                         - date
                         - amount
@@ -3206,10 +3418,74 @@ components:
                     $ref: "#/components/schemas/AmountOutlierAnalysis"
                 analysisEligibility:
                     type: object
-                    additionalProperties:
-                        $ref: "#/components/schemas/AnalysisEligibility"
+                    description: Eligibility information for analytical operations.
+                    properties:
+                        overallNetSales:
+                            $ref: "#/components/schemas/AnalysisEligibility"
+                        dailySalesTrends:
+                            $ref: "#/components/schemas/AnalysisEligibility"
+                        salesByCategory:
+                            $ref: "#/components/schemas/AnalysisEligibility"
+                        customerLinkedSales:
+                            $ref: "#/components/schemas/AnalysisEligibility"
+                        customerSalesByDate:
+                            $ref: "#/components/schemas/AnalysisEligibility"
+                        salesForecasting:
+                            $ref: "#/components/schemas/MlAnalysisEligibility"
+                        customerSegmentation:
+                            $ref: "#/components/schemas/MlAnalysisEligibility"
                 integrity:
                     $ref: "#/components/schemas/PreparationIntegrity"
+
+        MlAnalysisEligibility:
+            type: object
+            description: >
+                Data eligibility for forecasting or customer segmentation.
+                Available results may include additional operation-specific
+                metrics.
+            required:
+                - status
+                - reason
+                - eligibleCount
+                - excludedCount
+            properties:
+                status:
+                    type: string
+                    enum:
+                        - available
+                        - unavailable
+                reason:
+                    type:
+                        - string
+                        - "null"
+                eligibleCount:
+                    type: integer
+                    minimum: 0
+                excludedCount:
+                    type: integer
+                    minimum: 0
+                unmappedFields:
+                    type: array
+                    items:
+                        type: string
+                dailyObservations:
+                    type: integer
+                    minimum: 0
+                trainDays:
+                    type: integer
+                    minimum: 0
+                validationDays:
+                    type: integer
+                    minimum: 0
+                testDays:
+                    type: integer
+                    minimum: 0
+                customerCount:
+                    type: integer
+                    minimum: 0
+                distinctFeatureCount:
+                    type: integer
+                    minimum: 0
 
         ValidationResponse:
             type: object
@@ -3323,8 +3599,7 @@ components:
                                   minimum: 2
                                   maximum: 5
                                   description: >
-                                      Required in manual mode and not allowed
-                                      in automatic mode.
+                                      Required in manual mode and not allowed in automatic mode.
                               seed:
                                   type: integer
                                   minimum: 0
@@ -3458,6 +3733,9 @@ components:
                                 type: string
                         featureStatistics:
                             type: object
+                            description: >
+                                Population mean and standard deviation (std) of recency,
+                                frequency, and monetary values before standardization.
                             additionalProperties: true
                         metrics:
                             type: object
@@ -3499,8 +3777,7 @@ components:
                                     type: number
                         evaluation:
                             description: >
-                                Cluster-count comparison in automatic mode.
-                                Null in manual mode.
+                                Cluster-count comparison in automatic mode. Null in manual mode.
                             oneOf:
                                 - type: "null"
                                 - $ref: "#/components/schemas/SegmentationEvaluation"
@@ -3801,6 +4078,11 @@ components:
                 - salesByCategory
                 - salesDistribution
                 - correlationAnalysis
+                - dailySales
+                - dailySalesByCategory
+                - monthlySalesByCategory
+                - salesPerformanceHeatmap
+                - revenueConcentration
             properties:
                 totalRevenue:
                     type:
@@ -3857,6 +4139,181 @@ components:
                         $ref: "#/components/schemas/SalesDistributionBin"
                 correlationAnalysis:
                     $ref: "#/components/schemas/CorrelationAnalysis"
+
+                dailySales:
+                    type: array
+                    description: Daily net revenue from eligible dated sales.
+                    items:
+                        $ref: "#/components/schemas/DailySalesPoint"
+
+                dailySalesByCategory:
+                    type: array
+                    description: Daily net revenue grouped by category.
+                    items:
+                        $ref: "#/components/schemas/CategoryDailySalesPoint"
+
+                monthlySalesByCategory:
+                    type: array
+                    description: Monthly net revenue grouped by category.
+                    items:
+                        $ref: "#/components/schemas/CategoryMonthlySalesPoint"
+
+                salesPerformanceHeatmap:
+                    type: array
+                    description: >
+                        Average daily net revenue grouped by year,
+                        month, and weekday.
+                    items:
+                        $ref: "#/components/schemas/SalesHeatmapCell"
+
+                revenueConcentration:
+                    $ref: "#/components/schemas/RevenueConcentration"
+
+            # New EDA data schemas
+        DailySalesPoint:
+            type: object
+            required:
+                - date
+                - revenue
+            properties:
+                date:
+                    type: string
+                    format: date
+                revenue:
+                    type: number
+
+        CategoryDailySalesPoint:
+            type: object
+            required:
+                - date
+                - category
+                - revenue
+            properties:
+                date:
+                    type: string
+                    format: date
+                category:
+                    type: string
+                revenue:
+                    type: number
+
+        CategoryMonthlySalesPoint:
+            type: object
+            required:
+                - month
+                - category
+                - revenue
+            properties:
+                month:
+                    type: string
+                    pattern: '^\d{4}-\d{2}$'
+                category:
+                    type: string
+                revenue:
+                    type: number
+
+        SalesHeatmapCell:
+            type: object
+            required:
+                - year
+                - month
+                - weekdayIndex
+                - totalRevenue
+                - averageRevenue
+                - daysCount
+            properties:
+                year:
+                    type: integer
+                month:
+                    type: integer
+                    minimum: 1
+                    maximum: 12
+                weekdayIndex:
+                    type: integer
+                    minimum: 0
+                    maximum: 6
+                    description: Monday = 0, Sunday = 6.
+                totalRevenue:
+                    type: number
+                averageRevenue:
+                    type: number
+                daysCount:
+                    type: integer
+                    minimum: 1
+
+        RevenueConcentration:
+            description: >
+                Customer net revenue concentration based on eligible
+                customer-linked sales, including negative amounts.
+            oneOf:
+                - $ref: "#/components/schemas/RevenueConcentrationAvailable"
+                - $ref: "#/components/schemas/RevenueConcentrationUnavailable"
+
+        RevenueConcentrationAvailable:
+            type: object
+            required:
+                - status
+                - reason
+                - customerCount
+                - top20Count
+                - remainingCount
+                - top20Revenue
+                - remainingRevenue
+                - totalRevenue
+                - top20RevenuePercent
+                - remainingRevenuePercent
+                - customersFor80Percent
+            properties:
+                status:
+                    type: string
+                    const: available
+                reason:
+                    type: "null"
+                customerCount:
+                    type: integer
+                    minimum: 1
+                top20Count:
+                    type: integer
+                    minimum: 1
+                remainingCount:
+                    type: integer
+                    minimum: 0
+                top20Revenue:
+                    type: number
+                remainingRevenue:
+                    type: number
+                totalRevenue:
+                    type: number
+                    exclusiveMinimum: 0
+                top20RevenuePercent:
+                    type: number
+                    minimum: 0
+                    maximum: 100
+                remainingRevenuePercent:
+                    type: number
+                    minimum: 0
+                    maximum: 100
+                customersFor80Percent:
+                    type: integer
+                    minimum: 1
+
+        RevenueConcentrationUnavailable:
+            type: object
+            required:
+                - status
+                - reason
+            properties:
+                status:
+                    type: string
+                    const: unavailable
+                reason:
+                    type: string
+                    enum:
+                        - missing_customer_mapping
+                        - no_eligible_records
+                        - negative_customer_revenue
+                        - non_positive_total_revenue
+                        - integrity_not_passed
 
         MonthlyKpiComparison:
             type: object
@@ -4275,8 +4732,9 @@ components:
                     type: array
                     items:
                         type: number
-                    description: SHAP contributions in featureNames order. Their sum plus baseValue gives the
-                        prediction within floating-point precision.
+                    description:
+                        SHAP contributions in featureNames order. Their sum plus baseValue
+                        gives the prediction within floating-point precision.
 
         ForecastFeatureImportance:
             type: object
@@ -4427,8 +4885,7 @@ components:
             scheme: bearer
             bearerFormat: JWT
             description: >
-                JWT access token returned after successful registration
-                or login. Include the token in the Authorization header
-                using the Bearer authentication scheme.
-                Tokens are signed using HS256 and expire after the
-                configured lifetime (2 hours by default).
+                JWT access token returned after successful registration or login.
+                Include the token in the Authorization header using the Bearer
+                authentication scheme. Tokens are signed using HS256 and expire after
+                the configured lifetime (2 hours by default).

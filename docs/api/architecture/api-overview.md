@@ -81,7 +81,7 @@ For protected requests, authentication middleware verifies the supplied JWT befo
 
 ## 4. API Resources
 
-The currently implemented API contains two main resource groups:
+The public API contains three main resource groups:
 
 | Resource       | Endpoints                                                                                                                 | Purpose                                                               |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
