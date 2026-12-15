@@ -6,6 +6,10 @@ import { calculateEdaAnalysis } from "../controllers/eda.controller.js";
 import { forecastAnalysis } from "../controllers/forecast.controller.js";
 import { segmentationAnalysis } from "../controllers/segmentation.controller.js";
 import { validateSegmentationRequest } from "../validators/segmentation.schema.js";
+import {
+    getAnalysisHistory,
+    getAnalysisHistoryById
+} from "../controllers/history.controller.js";
 
 const router = Router();
 
@@ -36,5 +40,11 @@ router.post(
     validateSegmentationRequest,
     segmentationAnalysis
 );
+
+// GET /api/analyses/history — list saved analyses for the authenticated user.
+router.get("/history", requireAuth, getAnalysisHistory);
+
+// GET /api/analyses/history/:analysisId — open a saved analysis.
+router.get("/history/:analysisId", requireAuth, getAnalysisHistoryById);
 
 export default router;
