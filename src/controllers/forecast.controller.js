@@ -13,8 +13,10 @@ import {
 export async function forecastAnalysis(req, res, next) {
     try {
         // Preserve the existing ML computation and logging behavior.
-        const response = runLoggedMlOperation("forecast", req.body, () =>
-            runForecastAnalysis(req.body)
+        const { dateRange, ...response } = runLoggedMlOperation(
+            "forecast",
+            req.body,
+            () => runForecastAnalysis(req.body)
         );
 
         // Preserve existing API behavior without a history session.
@@ -30,6 +32,7 @@ export async function forecastAnalysis(req, res, next) {
                 sessionKey: req.body.sessionKey,
                 input: req.body,
                 result: response,
+                dateRange,
                 filename: req.body.filename ?? null,
                 name: req.body.name
             },

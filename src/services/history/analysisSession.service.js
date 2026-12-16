@@ -122,8 +122,8 @@ export async function getOrCreateAnalysisSession(
                 dataset_fingerprint: fingerprint,
                 total_rows: rows.length,
                 total_columns: columns.length,
-                min_date: null,
-                max_date: null
+                min_date: input.dateRange?.minDate ?? null,
+                max_date: input.dateRange?.maxDate ?? null
             },
             { transaction }
         );

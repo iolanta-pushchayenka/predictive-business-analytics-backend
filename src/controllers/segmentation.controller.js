@@ -14,8 +14,10 @@ import {
 export async function segmentationAnalysis(req, res, next) {
     try {
         // Preserve the existing ML computation and logging behavior.
-        const response = runLoggedMlOperation("segmentation", req.body, () =>
-            runSegmentationAnalysis(req.body)
+        const { dateRange, ...response } = runLoggedMlOperation(
+            "segmentation",
+            req.body,
+            () => runSegmentationAnalysis(req.body)
         );
 
         // Keep the existing API behavior when no session key is supplied.
@@ -31,6 +33,7 @@ export async function segmentationAnalysis(req, res, next) {
                 sessionKey: req.body.sessionKey,
                 input: req.body,
                 result: response,
+                dateRange,
                 filename: req.body.filename ?? null,
                 name: req.body.name
             },

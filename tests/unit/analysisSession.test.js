@@ -65,6 +65,8 @@ test("creates a session and dataset profile", async () => {
     assert.ok(result.analysisId);
     assert.equal(calls.analyses.length, 1);
     assert.equal(calls.profiles.length, 1);
+    assert.equal(calls.profiles[0].min_date, null);
+    assert.equal(calls.profiles[0].max_date, null);
     assert.equal(calls.profiles[0].total_rows, 1);
     assert.equal(calls.profiles[0].filename, "sales.csv");
     assert.equal(calls.profiles[0].dataset_fingerprint.length, 32);
@@ -87,6 +89,7 @@ test("reuses a session with the same fingerprint", async () => {
     assert.equal(result.created, false);
     assert.equal(result.analysisId, existing.id);
     assert.equal(calls.analyses.length, 0);
+    assert.equal(calls.profiles.length, 0);
 });
 
 test("rejects a different dataset in an existing session", async () => {
@@ -117,7 +120,10 @@ test("uses external transaction without opening a nested transaction", async () 
     };
 
     const result = await getOrCreateAnalysisSession(
-        input,
+        {
+            ...input,
+            dateRange: { minDate: "2020-01-15", maxDate: "2026-12-31" }
+        },
         db,
         externalTransaction
     );
@@ -126,4 +132,6 @@ test("uses external transaction without opening a nested transaction", async () 
     assert.ok(result.analysisId);
     assert.equal(calls.analyses.length, 1);
     assert.equal(calls.profiles.length, 1);
+    assert.equal(calls.profiles[0].min_date, "2020-01-15");
+    assert.equal(calls.profiles[0].max_date, "2026-12-31");
 });

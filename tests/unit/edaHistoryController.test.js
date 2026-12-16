@@ -25,6 +25,7 @@ vi.mock("../../models/index.js", () => ({
 
 import { calculateEdaAnalysis } from "../../src/controllers/eda.controller.js";
 
+const dateRange = { minDate: "2020-01-15", maxDate: "2026-12-31" };
 const response = {
     eda: { totalRevenue: "100" },
     dataQuality: { report: {} },
@@ -48,7 +49,7 @@ function createResponse() {
 
 beforeEach(() => {
     vi.clearAllMocks();
-    mocks.runEda.mockReturnValue(response);
+    mocks.runEda.mockReturnValue({ ...response, dateRange });
     mocks.persistAnalysisResult.mockResolvedValue({
         analysisId: "analysis-123",
         created: true
@@ -90,7 +91,9 @@ test("persists EDA when a session key is provided", async () => {
     expect(input.kind).toBe("eda");
     expect(input.userId).toBe("authenticated-user");
     expect(input.sessionKey).toBe(req.body.sessionKey);
-    expect(input.result).toBe(response);
+    expect(input.result).toEqual(response);
+    expect(input.dateRange).toEqual(dateRange);
+    expect(res.body).not.toHaveProperty("dateRange");
 
     expect(res.body.analysisId).toBe("analysis-123");
     expect(res.body.eda).toEqual(response.eda);

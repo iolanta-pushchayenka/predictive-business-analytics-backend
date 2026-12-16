@@ -14,7 +14,7 @@ import {
 export async function calculateEdaAnalysis(req, res, next) {
     try {
         // Calculate the analytical result using the existing pipeline.
-        const response = runEda(req.body);
+        const { dateRange, ...response } = runEda(req.body);
 
         // Preserve the existing API behavior for requests without a session key.
         if (!req.body.sessionKey) {
@@ -29,6 +29,7 @@ export async function calculateEdaAnalysis(req, res, next) {
                 sessionKey: req.body.sessionKey,
                 input: req.body,
                 result: response,
+                dateRange,
                 filename: req.body.filename ?? null,
                 name: req.body.name
             },

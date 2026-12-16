@@ -32,6 +32,7 @@ const transaction = { id: "shared-transaction" };
 
 const request = {
     kind: "eda",
+    dateRange: { minDate: "2026-01-01", maxDate: "2026-01-01" },
     userId: "11111111-1111-4111-8111-111111111111",
     sessionKey: "22222222-2222-4222-8222-222222222222",
     input: {
@@ -95,6 +96,9 @@ test("uses one transaction for session and EDA persistence", async () => {
     expect(state.commits).toBe(1);
     expect(state.rollbacks).toBe(0);
 
+    expect(mocks.getSession.mock.calls[0][0].dateRange).toEqual(
+        request.dateRange
+    );
     expect(mocks.getSession.mock.calls[0][2]).toBe(transaction);
     expect(mocks.saveEda.mock.calls[0][2]).toBe(transaction);
 

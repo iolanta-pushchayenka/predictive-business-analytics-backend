@@ -29,6 +29,7 @@ vi.mock("../../models/index.js", () => ({
 
 import { segmentationAnalysis } from "../../src/controllers/segmentation.controller.js";
 
+const dateRange = { minDate: "2020-01-15", maxDate: "2026-12-31" };
 const response = {
     segmentation: {
         settings: { mode: "auto", k: 2 },
@@ -59,7 +60,7 @@ function createResponse() {
 beforeEach(() => {
     vi.clearAllMocks();
 
-    mocks.runSegmentationAnalysis.mockReturnValue(response);
+    mocks.runSegmentationAnalysis.mockReturnValue({ ...response, dateRange });
 
     // Simulate the existing ML logging wrapper.
     mocks.runLoggedMlOperation.mockImplementation((_kind, _input, operation) =>
@@ -112,7 +113,9 @@ test("saves segmentation under the authenticated user's session", async () => {
     expect(savedInput.kind).toBe("segmentation");
     expect(savedInput.userId).toBe("authenticated-user");
     expect(savedInput.sessionKey).toBe(req.body.sessionKey);
-    expect(savedInput.result).toBe(response);
+    expect(savedInput.result).toEqual(response);
+    expect(savedInput.dateRange).toEqual(dateRange);
+    expect(res.body).not.toHaveProperty("dateRange");
 
     expect(res.body.analysisId).toBe("analysis-123");
     expect(res.body.segmentation).toEqual(response.segmentation);

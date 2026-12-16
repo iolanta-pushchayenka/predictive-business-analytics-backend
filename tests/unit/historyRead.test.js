@@ -228,6 +228,10 @@ describe("getAnalysisHistoryDetails", () => {
             id: analysisId,
             name: "Sales Analysis",
             filename: "sales.csv",
+            dataset: {
+                minDate: "2025-01-01",
+                maxDate: "2025-04-30"
+            },
             resultVersion: 1
         });
 

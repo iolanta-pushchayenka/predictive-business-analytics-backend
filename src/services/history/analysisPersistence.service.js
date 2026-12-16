@@ -19,7 +19,16 @@ function invalidOperation(message) {
 // Save a calculated result and its analysis session atomically.
 // The user ID must come from the verified JWT, not the request body.
 export async function persistAnalysisResult(
-    { kind, userId, sessionKey, input, result, filename = null, name },
+    {
+        kind,
+        userId,
+        sessionKey,
+        input,
+        result,
+        dateRange,
+        filename = null,
+        name
+    },
     db
 ) {
     const saveResult = SAVE_OPERATIONS[kind];
@@ -39,6 +48,7 @@ export async function persistAnalysisResult(
         columns: input.columns,
         mapping: input.mapping,
         formats: input.formats,
+        dateRange,
         filename,
         name
     };

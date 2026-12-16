@@ -28,6 +28,7 @@ vi.mock("../../models/index.js", () => ({
 
 import { forecastAnalysis } from "../../src/controllers/forecast.controller.js";
 
+const dateRange = { minDate: "2020-01-15", maxDate: "2026-12-31" };
 const response = {
     forecast: {
         finalForecast: {
@@ -59,7 +60,7 @@ function createResponse() {
 beforeEach(() => {
     vi.clearAllMocks();
 
-    mocks.runForecastAnalysis.mockReturnValue(response);
+    mocks.runForecastAnalysis.mockReturnValue({ ...response, dateRange });
 
     // Simulate the existing logging wrapper.
     mocks.runLoggedMlOperation.mockImplementation((_kind, _input, operation) =>
@@ -113,7 +114,9 @@ test("saves a forecast using the authenticated user ID", async () => {
     expect(savedInput.kind).toBe("forecast");
     expect(savedInput.userId).toBe("authenticated-user");
     expect(savedInput.sessionKey).toBe(req.body.sessionKey);
-    expect(savedInput.result).toBe(response);
+    expect(savedInput.result).toEqual(response);
+    expect(savedInput.dateRange).toEqual(dateRange);
+    expect(res.body).not.toHaveProperty("dateRange");
 
     expect(res.body.analysisId).toBe("analysis-123");
     expect(res.body.forecast).toEqual(response.forecast);
