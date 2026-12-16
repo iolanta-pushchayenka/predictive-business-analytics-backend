@@ -35,13 +35,23 @@ export default (sequelize) => {
         },
 
         bin_start: {
-            type: DataTypes.DECIMAL(20, 6),
+            type: DataTypes.DECIMAL,
             allowNull: false
         },
 
         bin_end: {
-            type: DataTypes.DECIMAL(20, 6),
+            type: DataTypes.DECIMAL,
             allowNull: false
+        },
+
+        range_label: {
+            type: DataTypes.TEXT,
+            allowNull: true
+        },
+
+        axis_label: {
+            type: DataTypes.TEXT,
+            allowNull: true
         },
 
         frequency: {

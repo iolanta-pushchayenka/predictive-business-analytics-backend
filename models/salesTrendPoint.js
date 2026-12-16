@@ -20,9 +20,8 @@ export default (sequelize) => {
         },
 
         total_revenue: {
-            type: DataTypes.DECIMAL(18, 2),
-            allowNull: false,
-            validate: {min: 0}
+            type: DataTypes.DECIMAL(24, 6),
+            allowNull: false
         }
     }, {
         tableName: "sales_trend_points",
