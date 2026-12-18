@@ -1,325 +1,465 @@
 {
-    "eda": {
-        "totalRevenue": "3720",
-        "numberOfOrders": 5,
-        "averageOrderValue": "744.00",
-        "uniqueCustomers": 5,
-        "monthlyChanges": {
-            "currentMonth": "2026-02",
-            "previousMonth": "2026-01",
-            "changes": {
-                "totalSales": "+316.7%",
-                "orders": "-33.3%",
-                "customers": "-33.3%",
-                "averageOrderValue": "+525.0%"
-            }
-        },
-        "monthlySales": [
-            {
-                "month": "2026-01",
-                "revenue": 720
-            },
-            {
-                "month": "2026-02",
-                "revenue": 3000
-            }
-        ],
-        "salesByCategory": [
-            {
-                "category": "Books",
-                "revenue": 2220
-            },
-            {
-                "category": "Home",
-                "revenue": 1500
-            }
-        ],
-        "salesDistribution": [
-            {
-                "range": "100–480",
-                "axisLabel": "480",
-                "min": 100,
-                "max": 480,
-                "count": 2
-            },
-            {
-                "range": "480–860",
-                "axisLabel": "860",
-                "min": 480,
-                "max": 860,
-                "count": 1
-            },
-            {
-                "range": "860–1.2k",
-                "axisLabel": "1.2k",
-                "min": 860,
-                "max": 1240,
-                "count": 1
-            },
-            {
-                "range": "1.2k–1.6k",
-                "axisLabel": "1.6k",
-                "min": 1240,
-                "max": 1620,
-                "count": 0
-            },
-            {
-                "range": "1.6k–2k",
-                "axisLabel": "2k",
-                "min": 1620,
-                "max": 2000,
-                "count": 1
-            }
-        ],
-        "correlationAnalysis": {
-            "status": "available",
-            "reason": null,
-            "columns": [
-                "Quantity",
-                "Unit Price",
-                "Tax Rate"
-            ],
-            "matrix": [
-                [
-                    {
-                        "x": "Quantity",
-                        "y": "Quantity",
-                        "value": 0.9999999999999998,
-                        "pairCount": 5
-                    },
-                    {
-                        "x": "Quantity",
-                        "y": "Unit Price",
-                        "value": 0.9379625118684071,
-                        "pairCount": 5
-                    },
-                    {
-                        "x": "Quantity",
-                        "y": "Tax Rate",
-                        "value": null,
-                        "pairCount": 5
-                    }
-                ],
-                [
-                    {
-                        "x": "Unit Price",
-                        "y": "Quantity",
-                        "value": 0.9379625118684071,
-                        "pairCount": 5
-                    },
-                    {
-                        "x": "Unit Price",
-                        "y": "Unit Price",
-                        "value": 0.9999999999999999,
-                        "pairCount": 5
-                    },
-                    {
-                        "x": "Unit Price",
-                        "y": "Tax Rate",
-                        "value": null,
-                        "pairCount": 5
-                    }
-                ],
-                [
-                    {
-                        "x": "Tax Rate",
-                        "y": "Quantity",
-                        "value": null,
-                        "pairCount": 5
-                    },
-                    {
-                        "x": "Tax Rate",
-                        "y": "Unit Price",
-                        "value": null,
-                        "pairCount": 5
-                    },
-                    {
-                        "x": "Tax Rate",
-                        "y": "Tax Rate",
-                        "value": null,
-                        "pairCount": 5
-                    }
-                ]
-            ],
-            "stats": {
-                "Quantity": {
-                    "valid": 5,
-                    "missing": 1,
-                    "invalid": 0
-                },
-                "Unit Price": {
-                    "valid": 5,
-                    "missing": 1,
-                    "invalid": 0
-                },
-                "Tax Rate": {
-                    "valid": 5,
-                    "missing": 1,
-                    "invalid": 0
-                }
-            }
-        }
+  "eda": {
+    "totalRevenue": "3720",
+    "numberOfOrders": 5,
+    "averageOrderValue": "744.00",
+    "uniqueCustomers": 5,
+    "revenueConcentration": {
+      "status": "available",
+      "reason": null,
+      "customerCount": 5,
+      "top20Count": 1,
+      "remainingCount": 4,
+      "top20Revenue": 2000,
+      "remainingRevenue": 1720,
+      "totalRevenue": 3720,
+      "top20RevenuePercent": 53.763440860215056,
+      "remainingRevenuePercent": 46.236559139784944,
+      "customersFor80Percent": 2
     },
-    "dataQuality": {
-        "report": {
-            "totalRows": 6,
-            "validDateRows": 5,
-            "validAmountRows": 5,
-            "validSalesRows": 5,
-            "missingDates": 0,
-            "invalidDates": 1,
-            "missingAmounts": 0,
-            "invalidAmounts": 1,
-            "negativeAmounts": 0,
-            "zeroAmounts": 0,
-            "highValueOutlierCount": 0,
-            "missingCustomerIds": 0
-        },
-        "issues": [
-            {
-                "code": "INVALID_DATE",
-                "severity": "error",
-                "recordNumber": 6,
-                "field": "date"
-            },
-            {
-                "code": "INVALID_AMOUNT",
-                "severity": "error",
-                "recordNumber": 6,
-                "field": "amount"
-            }
-        ],
-        "outlierAnalysis": {
-            "status": "unavailable",
-            "reason": "insufficient_sample",
-            "eligibleCount": 5,
-            "q1": null,
-            "q3": null,
-            "iqr": null,
-            "upperThreshold": null
-        },
-        "analysisEligibility": {
-            "overallNetSales": {
-                "status": "available",
-                "reason": null,
-                "unmappedFields": [],
-                "eligibleCount": 5,
-                "excludedCount": 1,
-                "eligibleRecordNumbers": [
-                    1,
-                    2,
-                    3,
-                    4,
-                    5
-                ],
-                "excludedRecords": [
-                    {
-                        "recordNumber": 6,
-                        "reasons": [
-                            "INVALID_AMOUNT"
-                        ]
-                    }
-                ]
-            },
-            "dailySalesTrends": {
-                "status": "available",
-                "reason": null,
-                "unmappedFields": [],
-                "eligibleCount": 5,
-                "excludedCount": 1,
-                "eligibleRecordNumbers": [
-                    1,
-                    2,
-                    3,
-                    4,
-                    5
-                ],
-                "excludedRecords": [
-                    {
-                        "recordNumber": 6,
-                        "reasons": [
-                            "INVALID_AMOUNT",
-                            "INVALID_DATE"
-                        ]
-                    }
-                ]
-            },
-            "salesByCategory": {
-                "status": "available",
-                "reason": null,
-                "unmappedFields": [],
-                "eligibleCount": 5,
-                "excludedCount": 1,
-                "eligibleRecordNumbers": [
-                    1,
-                    2,
-                    3,
-                    4,
-                    5
-                ],
-                "excludedRecords": [
-                    {
-                        "recordNumber": 6,
-                        "reasons": [
-                            "INVALID_AMOUNT"
-                        ]
-                    }
-                ]
-            },
-            "customerLinkedSales": {
-                "status": "available",
-                "reason": null,
-                "unmappedFields": [],
-                "eligibleCount": 5,
-                "excludedCount": 1,
-                "eligibleRecordNumbers": [
-                    1,
-                    2,
-                    3,
-                    4,
-                    5
-                ],
-                "excludedRecords": [
-                    {
-                        "recordNumber": 6,
-                        "reasons": [
-                            "INVALID_AMOUNT"
-                        ]
-                    }
-                ]
-            },
-            "customerSalesByDate": {
-                "status": "available",
-                "reason": null,
-                "unmappedFields": [],
-                "eligibleCount": 5,
-                "excludedCount": 1,
-                "eligibleRecordNumbers": [
-                    1,
-                    2,
-                    3,
-                    4,
-                    5
-                ],
-                "excludedRecords": [
-                    {
-                        "recordNumber": 6,
-                        "reasons": [
-                            "INVALID_AMOUNT",
-                            "INVALID_DATE"
-                        ]
-                    }
-                ]
-            }
-        },
-        "integrity": {
-            "status": "passed",
-            "violations": []
-        }
+    "monthlyChanges": {
+      "currentMonth": "2026-02",
+      "previousMonth": "2026-01",
+      "changes": {
+        "totalSales": "+316.7%",
+        "orders": "-33.3%",
+        "customers": "-33.3%",
+        "averageOrderValue": "+525.0%"
+      }
     },
-    "metrics": {
-        "preparationMs": 2.5150000000001,
-        "edaMs": 24.93380000000002,
-        "totalMs": 27.491399999999885
+    "monthlySales": [
+      {
+        "month": "2026-01",
+        "revenue": 720
+      },
+      {
+        "month": "2026-02",
+        "revenue": 3000
+      }
+    ],
+    "dailySales": [
+      {
+        "date": "2026-01-01",
+        "revenue": 100
+      },
+      {
+        "date": "2026-01-04",
+        "revenue": 120
+      },
+      {
+        "date": "2026-01-05",
+        "revenue": 500
+      },
+      {
+        "date": "2026-02-08",
+        "revenue": 1000
+      },
+      {
+        "date": "2026-02-10",
+        "revenue": 2000
+      }
+    ],
+    "salesPerformanceHeatmap": [
+      {
+        "year": 2026,
+        "month": 1,
+        "weekdayIndex": 0,
+        "totalRevenue": 500,
+        "averageRevenue": 500,
+        "daysCount": 1
+      },
+      {
+        "year": 2026,
+        "month": 1,
+        "weekdayIndex": 3,
+        "totalRevenue": 100,
+        "averageRevenue": 100,
+        "daysCount": 1
+      },
+      {
+        "year": 2026,
+        "month": 1,
+        "weekdayIndex": 6,
+        "totalRevenue": 120,
+        "averageRevenue": 120,
+        "daysCount": 1
+      },
+      {
+        "year": 2026,
+        "month": 2,
+        "weekdayIndex": 1,
+        "totalRevenue": 2000,
+        "averageRevenue": 2000,
+        "daysCount": 1
+      },
+      {
+        "year": 2026,
+        "month": 2,
+        "weekdayIndex": 6,
+        "totalRevenue": 1000,
+        "averageRevenue": 1000,
+        "daysCount": 1
+      }
+    ],
+    "salesByCategory": [
+      {
+        "category": "Books",
+        "revenue": 2220
+      },
+      {
+        "category": "Home",
+        "revenue": 1500
+      }
+    ],
+    "monthlySalesByCategory": [
+      {
+        "month": "2026-01",
+        "category": "Books",
+        "revenue": 220
+      },
+      {
+        "month": "2026-01",
+        "category": "Home",
+        "revenue": 500
+      },
+      {
+        "month": "2026-02",
+        "category": "Books",
+        "revenue": 2000
+      },
+      {
+        "month": "2026-02",
+        "category": "Home",
+        "revenue": 1000
+      }
+    ],
+    "dailySalesByCategory": [
+      {
+        "date": "2026-01-01",
+        "category": "Books",
+        "revenue": 100
+      },
+      {
+        "date": "2026-01-04",
+        "category": "Books",
+        "revenue": 120
+      },
+      {
+        "date": "2026-01-05",
+        "category": "Home",
+        "revenue": 500
+      },
+      {
+        "date": "2026-02-08",
+        "category": "Home",
+        "revenue": 1000
+      },
+      {
+        "date": "2026-02-10",
+        "category": "Books",
+        "revenue": 2000
+      }
+    ],
+    "salesDistribution": [
+      {
+        "range": "100–480",
+        "axisLabel": "480",
+        "min": 100,
+        "max": 480,
+        "count": 2
+      },
+      {
+        "range": "480–860",
+        "axisLabel": "860",
+        "min": 480,
+        "max": 860,
+        "count": 1
+      },
+      {
+        "range": "860–1.2k",
+        "axisLabel": "1.2k",
+        "min": 860,
+        "max": 1240,
+        "count": 1
+      },
+      {
+        "range": "1.2k–1.6k",
+        "axisLabel": "1.6k",
+        "min": 1240,
+        "max": 1620,
+        "count": 0
+      },
+      {
+        "range": "1.6k–2k",
+        "axisLabel": "2k",
+        "min": 1620,
+        "max": 2000,
+        "count": 1
+      }
+    ],
+    "correlationAnalysis": {
+      "status": "available",
+      "reason": null,
+      "columns": [
+        "Quantity",
+        "Unit Price",
+        "Tax Rate"
+      ],
+      "matrix": [
+        [
+          {
+            "x": "Quantity",
+            "y": "Quantity",
+            "value": 0.9999999999999998,
+            "pairCount": 5
+          },
+          {
+            "x": "Quantity",
+            "y": "Unit Price",
+            "value": 0.9379625118684071,
+            "pairCount": 5
+          },
+          {
+            "x": "Quantity",
+            "y": "Tax Rate",
+            "value": null,
+            "pairCount": 5
+          }
+        ],
+        [
+          {
+            "x": "Unit Price",
+            "y": "Quantity",
+            "value": 0.9379625118684071,
+            "pairCount": 5
+          },
+          {
+            "x": "Unit Price",
+            "y": "Unit Price",
+            "value": 0.9999999999999999,
+            "pairCount": 5
+          },
+          {
+            "x": "Unit Price",
+            "y": "Tax Rate",
+            "value": null,
+            "pairCount": 5
+          }
+        ],
+        [
+          {
+            "x": "Tax Rate",
+            "y": "Quantity",
+            "value": null,
+            "pairCount": 5
+          },
+          {
+            "x": "Tax Rate",
+            "y": "Unit Price",
+            "value": null,
+            "pairCount": 5
+          },
+          {
+            "x": "Tax Rate",
+            "y": "Tax Rate",
+            "value": null,
+            "pairCount": 5
+          }
+        ]
+      ],
+      "stats": {
+        "Quantity": {
+          "valid": 5,
+          "missing": 1,
+          "invalid": 0
+        },
+        "Unit Price": {
+          "valid": 5,
+          "missing": 1,
+          "invalid": 0
+        },
+        "Tax Rate": {
+          "valid": 5,
+          "missing": 1,
+          "invalid": 0
+        }
+      }
     }
+  },
+  "dataQuality": {
+    "report": {
+      "totalRows": 6,
+      "validDateRows": 5,
+      "validAmountRows": 5,
+      "validSalesRows": 5,
+      "missingDates": 0,
+      "invalidDates": 1,
+      "missingAmounts": 0,
+      "invalidAmounts": 1,
+      "negativeAmounts": 0,
+      "zeroAmounts": 0,
+      "highValueOutlierCount": 0,
+      "missingCustomerIds": 0
+    },
+    "issues": [
+      {
+        "code": "INVALID_DATE",
+        "severity": "error",
+        "recordNumber": 6,
+        "field": "date"
+      },
+      {
+        "code": "INVALID_AMOUNT",
+        "severity": "error",
+        "recordNumber": 6,
+        "field": "amount"
+      }
+    ],
+    "outlierAnalysis": {
+      "status": "unavailable",
+      "reason": "insufficient_sample",
+      "eligibleCount": 5,
+      "q1": null,
+      "q3": null,
+      "iqr": null,
+      "upperThreshold": null
+    },
+    "analysisEligibility": {
+      "overallNetSales": {
+        "status": "available",
+        "reason": null,
+        "unmappedFields": [],
+        "eligibleCount": 5,
+        "excludedCount": 1,
+        "eligibleRecordNumbers": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "excludedRecords": [
+          {
+            "recordNumber": 6,
+            "reasons": [
+              "INVALID_AMOUNT"
+            ]
+          }
+        ]
+      },
+      "dailySalesTrends": {
+        "status": "available",
+        "reason": null,
+        "unmappedFields": [],
+        "eligibleCount": 5,
+        "excludedCount": 1,
+        "eligibleRecordNumbers": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "excludedRecords": [
+          {
+            "recordNumber": 6,
+            "reasons": [
+              "INVALID_AMOUNT",
+              "INVALID_DATE"
+            ]
+          }
+        ]
+      },
+      "salesByCategory": {
+        "status": "available",
+        "reason": null,
+        "unmappedFields": [],
+        "eligibleCount": 5,
+        "excludedCount": 1,
+        "eligibleRecordNumbers": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "excludedRecords": [
+          {
+            "recordNumber": 6,
+            "reasons": [
+              "INVALID_AMOUNT"
+            ]
+          }
+        ]
+      },
+      "customerLinkedSales": {
+        "status": "available",
+        "reason": null,
+        "unmappedFields": [],
+        "eligibleCount": 5,
+        "excludedCount": 1,
+        "eligibleRecordNumbers": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "excludedRecords": [
+          {
+            "recordNumber": 6,
+            "reasons": [
+              "INVALID_AMOUNT"
+            ]
+          }
+        ]
+      },
+      "customerSalesByDate": {
+        "status": "available",
+        "reason": null,
+        "unmappedFields": [],
+        "eligibleCount": 5,
+        "excludedCount": 1,
+        "eligibleRecordNumbers": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "excludedRecords": [
+          {
+            "recordNumber": 6,
+            "reasons": [
+              "INVALID_AMOUNT",
+              "INVALID_DATE"
+            ]
+          }
+        ]
+      },
+      "salesForecasting": {
+        "status": "unavailable",
+        "reason": "forecast_preparation_failed",
+        "eligibleCount": 5,
+        "excludedCount": 1
+      },
+      "customerSegmentation": {
+        "status": "available",
+        "reason": null,
+        "eligibleCount": 5,
+        "excludedCount": 1,
+        "customerCount": 5,
+        "distinctFeatureCount": 5
+      }
+    },
+    "integrity": {
+      "status": "passed",
+      "violations": []
+    }
+  },
+  "metrics": {
+    "preparationMs": 2.5150000000001,
+    "edaMs": 24.93380000000002,
+    "totalMs": 27.491399999999885
+  }
 }

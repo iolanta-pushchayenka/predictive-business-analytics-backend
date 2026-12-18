@@ -169,4 +169,16 @@ describe("runForecastAnalysis", () => {
         // Forecasting must still execute only once.
         expect(runForecast).toHaveBeenCalledTimes(1);
     });
+
+    it("includes dates outside the eligible forecast rows in History", () => {
+        const result = runForecastAnalysis({
+            ...request,
+            sessionKey: "history",
+            rows: [...dailyRows(70), { Date: "2026-12-31", Sales: "" }]
+        });
+        expect(result.dateRange).toEqual({
+            minDate: "2024-01-01",
+            maxDate: "2026-12-31"
+        });
+    });
 });

@@ -1,9 +1,10 @@
 import { performance } from "node:perf_hooks";
 import { calculateEda } from "analytics-core";
+import { getDatasetDateRange } from "./history/datasetDateRange.js";
 import { prepareDataset } from "./analysis.service.js";
 
 // Prepare CSV data, calculate EDA, and measure computation time.
-export function runEda({ rows, columns, mapping, formats }) {
+export function runEda({ rows, columns, mapping, formats, sessionKey }) {
     const totalStart = performance.now();
 
     // Prepare and validate data using shared algorithms.
@@ -29,6 +30,9 @@ export function runEda({ rows, columns, mapping, formats }) {
 
     return {
         eda,
+        ...(sessionKey && {
+            dateRange: getDatasetDateRange(preparation.result.preparedRows)
+        }),
         dataQuality: {
             report: preparation.result.report,
             issues: preparation.result.issues,

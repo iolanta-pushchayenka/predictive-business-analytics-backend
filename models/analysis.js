@@ -7,10 +7,21 @@ export default (sequelize) => {
             allowNull: false,
             primaryKey: true,
             defaultValue: sequelize.literal("gen_random_uuid()")
-    },
+        },
         user_id: {
             type: DataTypes.UUID,
+            allowNull: false
+        },
+        session_key: {
+            type: DataTypes.UUID,
+            allowNull: true,
+            validate: { isUUID: "all" }
+        },
+        result_version: {
+            type: DataTypes.SMALLINT,
             allowNull: false,
+            defaultValue: 1,
+            validate: { isInt: true, min: 1, max: 32767 }
         },
 
         name: {
@@ -21,7 +32,14 @@ export default (sequelize) => {
         tableName: "analyses",
         timestamps: true,
         createdAt: "created_at",
-        updatedAt: "updated_at"
+        updatedAt: "updated_at",
+        indexes: [
+            {
+                name: "analyses_user_session_unique",
+                unique: true,
+                fields: ["user_id", "session_key"]
+            }
+        ]
     });
 
 

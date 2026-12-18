@@ -12,6 +12,7 @@ import defineForecast from "./forecast.js";
 import defineForecastPoint from "./forecastPoint.js";
 import defineSegmentation from "./segmentation.js";
 import defineSegmentProfile from "./segmentProfile.js";
+import defineSegmentCustomer from "./segmentCustomer.js";
 
 const User = defineUser(sequelize);
 const Analysis = defineAnalysis(sequelize);
@@ -26,6 +27,7 @@ const Forecast = defineForecast(sequelize);
 const ForecastPoint = defineForecastPoint(sequelize);
 const Segmentation = defineSegmentation(sequelize);
 const SegmentProfile = defineSegmentProfile(sequelize);
+const SegmentCustomer = defineSegmentCustomer(sequelize);
 
 const models = {
   User,
@@ -41,6 +43,7 @@ const models = {
   ForecastPoint,
   Segmentation,
   SegmentProfile,
+  SegmentCustomer,
 };
 
 for (const model of Object.values(models)) {
@@ -64,5 +67,6 @@ export {
   ForecastPoint,
   Segmentation,
   SegmentProfile,
+  SegmentCustomer,
 };
 export default models;

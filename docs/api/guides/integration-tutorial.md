@@ -1,4 +1,4 @@
-# Integration Tutorial: User Authentication
+# Integration Tutorial: Authentication and Analytical Requests
 
 ## 1. Overview
 
@@ -11,7 +11,7 @@ It covers a complete authentication workflow:
 3. Obtain a JSON Web Token (JWT).
 4. Access a protected endpoint using the token.
 
-By completing this tutorial, developers will understand how to authenticate users and make authorized requests to the backend API.
+Section 8 uses the same JWT to validate sales records, explore EDA results, compare forecasts, and segment customers.
 
 ## 2. Prerequisites
 
@@ -59,7 +59,7 @@ Content-Type: application/json
 }
 ```
 
-The email must have a valid format. The password must contain between 8 and 128 characters.
+Registration and login trim surrounding whitespace and lowercase the email before validation. The normalized address must be valid and at most 255 characters long. The password must contain between 8 and 128 characters.
 
 **Expected response — HTTP 201 Created:**
 
@@ -86,6 +86,8 @@ The API creates the user in PostgreSQL, securely hashes the password, and return
 | 429    | Authentication rate limit exceeded |
 
 If the email is already registered, use another test email or proceed to the login step.
+
+Registration and login can also return HTTP 413 for an oversized JSON body, 415 for an unsupported JSON charset or content encoding, or 500 for an internal server error.
 
 ## 4. Step 2 — Log In
 
@@ -238,6 +240,8 @@ The analytical endpoints allow users to validate sales data, explore sales patte
 
 Before testing, start the backend, open Swagger UI, select the correct server, and authorize using the JWT obtained in Section 7.
 
+Send parsed CSV rows as JSON with monetary amounts represented as strings. Each endpoint prepares its own input, so you can run any example independently. See [Analytical API Responses](../README.md#analytical-api-responses) for field definitions and eligibility rules.
+
 ### 8.1. Dataset Validation
 
 **Endpoint:** `POST /api/analyses/validate`
@@ -278,7 +282,9 @@ This endpoint checks the uploaded sales data and prepares it for analysis. It id
 4. Click **Execute**.
 5. Confirm **HTTP 200 OK**.
 
-**Expected result:** The response contains prepared records, a data quality report, validation issues, and computation time.
+**Expected result:** Inspect `preparedRows`, `report`, `issues`, `outlierAnalysis`, `analysisEligibility`, and `integrity` under `result`. Check `metrics.computationMs` for preparation time.
+
+Next, select **Prepared dataset**. In the [200 response](../examples/validate/success-response.json), record 6 has both an invalid date and an invalid amount. Five records qualify for daily sales. The preliminary checks report `salesForecasting` as unavailable and `customerSegmentation` as available.
 
 ### 8.2. Exploratory Data Analysis (EDA)
 
@@ -320,13 +326,15 @@ This endpoint calculates statistics and prepares data for visualizations. It hel
 4. Click **Execute**.
 5. Confirm **HTTP 200 OK**.
 
-**Expected result:** The response contains EDA results, calculated statistics, data quality information, and computation time. Available results depend on the dataset columns and values.
+**Expected result:** Inspect `eda.dailySales` and `eda.salesPerformanceHeatmap`. Without a category mapping, `dailySalesByCategory` and `monthlySalesByCategory` are empty. Without a customer mapping, `revenueConcentration` reports `unavailable` with reason `missing_customer_mapping`, even though the request succeeded.
+
+Select **Sales analysis** to see the category series and customer breakdown. In the [complete response](../examples/eda/success-response.json), the highest-revenue customer accounts for 2,000 of 3,720 in net revenue. Two customers together reach at least 80%.
 
 ### 8.3. Sales Forecasting
 
 **Endpoint:** `POST /api/analyses/forecast`
 
-This endpoint predicts revenue for the next seven days. It evaluates ordinary least squares (OLS) against a na?ve baseline.
+This endpoint predicts revenue for the next seven days. It evaluates ordinary least squares (OLS) against a naïve baseline.
 
 **Steps:**
 
@@ -335,7 +343,9 @@ This endpoint predicts revenue for the next seven days. It evaluates ordinary le
 3. Click **Execute** and confirm **HTTP 200 OK**.
 4. Select **Insufficient sales history** or paste the [two-day request](../examples/forecast/invalid-request.json). Execute again and confirm **HTTP 422 Unprocessable Content**.
 
-**Expected result:** The [200 response](../examples/forecast/success-response.json) contains seven OLS and seven na?ve predictions, validation and test metrics, SHAP feature importance and an explanation for each future date. The [422 response](../examples/forecast/invalid-response.json) explains that the time series is too short for evaluation.
+**Expected result:** In the [200 response](../examples/forecast/success-response.json), `forecast.split` shows 49 training, 10 validation, and 11 test days. Compare MAE, RMSE, and coverage for the validation and test periods. Check `forecast.dataQuality` for calendar gaps and top-level `dataQuality` for CSV issues.
+
+Under `forecast.finalForecast`, compare the seven OLS and seven naïve predictions. Inspect `explainability.forecasts` for each date's SHAP contributions and `explainability.featureImportance` for the overall ranking. The [422 response](../examples/forecast/invalid-response.json) explains why two days are insufficient for evaluation.
 
 ### 8.4. Customer Segmentation
 
@@ -418,18 +428,23 @@ This endpoint divides customers into groups based on how recently they purchased
 }
 ```
 
-The example contains five customers. Larger datasets provide a more useful basis for customer segmentation.
+For comparison, the saved **Manual K selection** example uses K = 2 and returns `segmentation.evaluation: null`. In **Automatic K selection**, compare `evaluation.recommendedK` with `settings.k` under `segmentation`. Inspect `featureStatistics`, `metrics.converged`, and `dataQuality.exclusions` in the same object.
+
+To reproduce HTTP 422, keep only the first purchase in the five-customer request above and use automatic mode. To reproduce HTTP 400, omit the `orderId` mapping.
 
 **Request and response examples**
 
 | Operation | Successful request and response | Invalid request and response |
 | --------- | ------------------------------- | ---------------------------- |
-| Dataset validation | [Request](../examples/validate/success-request.json) ? [200 response](../examples/validate/success-response.json) | [Unknown CSV column](../examples/validate/invalid-request.json) ? [400 response](../examples/validate/invalid-response.json) |
-| EDA | [Request](../examples/eda/success-request.json) ? [200 response](../examples/eda/success-response.json) | [Unsupported amount format](../examples/eda/invalid-request.json) ? [400 response](../examples/eda/invalid-response.json) |
-| Forecasting | [Request](../examples/forecast/success-request.json) ? [200 response](../examples/forecast/success-response.json) | [Insufficient sales history](../examples/forecast/invalid-request.json) ? [422 response](../examples/forecast/invalid-response.json) |
-| Customer segmentation | [Request](../examples/segmentation/success-request.json) ? [200 response](../examples/segmentation/success-response.json) | [Invalid manual K](../examples/segmentation/invalid-request.json) ? [400 response](../examples/segmentation/invalid-response.json) |
+| Dataset validation | [Request](../examples/validate/success-request.json) · [200 response](../examples/validate/success-response.json) | [Unknown CSV column](../examples/validate/invalid-request.json) · [400 response](../examples/validate/invalid-response.json) |
+| EDA | [Request](../examples/eda/success-request.json) · [200 response](../examples/eda/success-response.json) | [Unsupported amount format](../examples/eda/invalid-request.json) · [400 response](../examples/eda/invalid-response.json) |
+| Forecasting | [Request](../examples/forecast/success-request.json) · [200 response](../examples/forecast/success-response.json) | [Insufficient sales history](../examples/forecast/invalid-request.json) · [422 response](../examples/forecast/invalid-response.json) |
+| Customer segmentation | [Request](../examples/segmentation/success-request.json) · [200 response](../examples/segmentation/success-response.json) | [Invalid manual K](../examples/segmentation/invalid-request.json) · [400 response](../examples/segmentation/invalid-response.json) |
 
-Swagger UI also includes EDA without order or customer mappings and segmentation with manual K selection. Those responses demonstrate nullable fields.
+Additional HTTP 200 examples in Swagger UI:
+
+- EDA without order or customer mappings — [request](../examples/eda/missing-order-mapping-request.json) · [response](../examples/eda/missing-order-mapping-response.json)
+- Manual K selection — [request](../examples/segmentation/manual-request.json) · [response](../examples/segmentation/manual-response.json)
 
 ### 8.5. Common Response Codes
 
@@ -438,8 +453,9 @@ Swagger UI also includes EDA without order or customer mappings and segmentation
 | `200`  | Request processed successfully                  |
 | `400`  | Invalid request data or parameters              |
 | `401`  | Missing, invalid, or expired JWT                |
-| `413`  | Request exceeds the allowed size                |
-| `422`  | Dataset does not meet the analysis requirements |
+| `413`  | JSON body, row count, or column count exceeds its limit |
+| `415`  | Unsupported JSON charset or content encoding |
+| `422`  | Forecasting or segmentation cannot run with the supplied data or selected K |
 | `500`  | Unexpected server error                         |
 
 All analytical endpoints require JWT Bearer authentication. The API returns results without storing the uploaded CSV data.

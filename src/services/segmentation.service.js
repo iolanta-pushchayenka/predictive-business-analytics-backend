@@ -1,5 +1,6 @@
 import { performance } from "node:perf_hooks";
 import { runSegmentation } from "analytics-core";
+import { getDatasetDateRange } from "./history/datasetDateRange.js";
 import { prepareDataset } from "./analysis.service.js";
 
 const MAX_SEGMENTATION_CUSTOMERS = 2000;
@@ -93,6 +94,9 @@ export function runSegmentationAnalysis(input) {
 
     return {
         segmentation,
+        ...(input.sessionKey && {
+            dateRange: getDatasetDateRange(result.preparedRows)
+        }),
         dataQuality: {
             report: result.report,
             issues: result.issues,
