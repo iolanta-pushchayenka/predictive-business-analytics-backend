@@ -16,7 +16,7 @@ export default (sequelize) => {
         },
 
         category_name: {
-            type: DataTypes.STRING(255),
+            type: DataTypes.TEXT,
             allowNull: false,
             validate: {
                 notEmpty: true,
@@ -29,11 +29,14 @@ export default (sequelize) => {
         },
 
         total_revenue: {
-            type: DataTypes.DECIMAL(18, 2),
-            allowNull: false,
-            validate: {
-                min: 0
-            }
+            type: DataTypes.DECIMAL(24, 6),
+            allowNull: false
+        },
+
+        position: {
+            type: DataTypes.INTEGER,
+            allowNull: true,
+            validate: {min: 0}
         }
     }, {
         tableName: "category_sales_points",
@@ -42,6 +45,10 @@ export default (sequelize) => {
             {
                 unique: true,
                 fields: ["analysis_id", "category_name"]
+            },
+            {
+                unique: true,
+                fields: ["analysis_id", "position"]
             }
         ]
     });

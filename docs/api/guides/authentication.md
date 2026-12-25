@@ -16,6 +16,8 @@ The API uses the HTTP Bearer authentication scheme.
 | POST   | `/api/auth/login`    | Verify user credentials and issue a JWT   | Not required        |
 | GET    | `/api/auth/me`       | Retrieve the authenticated user's profile | Bearer JWT required |
 
+Registration and login trim surrounding whitespace and convert the email address to lowercase before validation. The normalized address must be a valid email address of at most 255 characters. For example, `"  User@Example.com  "` becomes `"user@example.com"`.
+
 See the [Integration Tutorial](integration-tutorial.md) for a complete step-by-step example.
 
 ## 3. JWT Access Tokens
@@ -56,7 +58,7 @@ Host: localhost:3000
 Authorization: Bearer <jwt_access_token>
 ```
 
-The backend validates the token and retrieves the corresponding user.
+For protected API requests, the backend verifies the HS256 signature and requires a numeric expiration time (`exp`) and a UUID-formatted user identifier (`sub`). The `/api/auth/me` endpoint also retrieves the user from PostgreSQL.
 
 If the token is valid and the user exists, the API returns:
 
@@ -76,9 +78,9 @@ The API returns HTTP `401 Unauthorized` when authentication cannot be completed.
 | Error message                             | Meaning                                                      |
 | ----------------------------------------- | ------------------------------------------------------------ |
 | `Authentication token is required`        | The Authorization header or Bearer token is missing          |
-| `Invalid authentication token`            | The token format or supplied authentication value is invalid |
+| `Invalid authentication token`            | The verified token lacks a valid expiration or UUID subject |
 | `Invalid or expired authentication token` | JWT verification failed or the token has expired             |
-| `User no longer exists`                   | The token refers to a user that is no longer available       |
+| `User no longer exists`                   | `/api/auth/me` could not find the user account               |
 
 Example error response:
 
@@ -112,7 +114,7 @@ If the limit is exceeded, the API returns:
 Too many requests, please try again later.
 ```
 
-Clients should respect the `Retry-After` header when provided and avoid repeated authentication attempts while the rate limit is active.
+The 429 response uses `text/html`. Check the status and content type before parsing the body as JSON. Respect the `Retry-After` header when provided.
 
 Rate limiting helps reduce excessive authentication requests but does not replace other security measures.
 

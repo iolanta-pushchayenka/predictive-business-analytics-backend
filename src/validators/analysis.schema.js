@@ -8,7 +8,8 @@ const VALID_AMOUNT_FORMATS = new Set(Object.values(AMOUNT_FORMATS));
 
 // Validate the structure and content of an analysis request.
 export function validateAnalysisRequest(req, res, next) {
-    const { rows, columns, mapping, formats } = req.body ?? {};
+    const { rows, columns, mapping, formats, sessionKey, filename, name } =
+        req.body ?? {};
 
     // Reject missing or incorrectly structured request fields.
     if (
@@ -108,6 +109,43 @@ export function validateAnalysisRequest(req, res, next) {
                 error instanceof Error
                     ? error.message
                     : "Invalid column mapping"
+        });
+    }
+    // Validate optional analysis history metadata.
+    const uuidPattern =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+    if (
+        sessionKey !== undefined &&
+        (typeof sessionKey !== "string" || !uuidPattern.test(sessionKey))
+    ) {
+        return res.status(400).json({
+            error: "Invalid analysis session key"
+        });
+    }
+
+    // Validate the optional CSV filename.
+    if (
+        filename !== undefined &&
+        filename !== null &&
+        (typeof filename !== "string" ||
+            filename.length > 255 ||
+            filename.trim().length === 0)
+    ) {
+        return res.status(400).json({
+            error: "Invalid CSV filename"
+        });
+    }
+
+    // Validate the optional analysis name.
+    if (
+        name !== undefined &&
+        (typeof name !== "string" ||
+            name.trim().length === 0 ||
+            name.length > 255)
+    ) {
+        return res.status(400).json({
+            error: "Invalid analysis name"
         });
     }
 

@@ -1,5 +1,6 @@
 import { performance } from "node:perf_hooks";
 import { runForecast, selectAnalysisRows } from "analytics-core";
+import { getDatasetDateRange } from "./history/datasetDateRange.js";
 import { prepareDataset } from "./analysis.service.js";
 
 // Allow roughly three years of daily history while bounding synchronous
@@ -74,6 +75,9 @@ export function runForecastAnalysis(input) {
 
     return {
         forecast,
+        ...(input.sessionKey && {
+            dateRange: getDatasetDateRange(result.preparedRows)
+        }),
         dataQuality: {
             report: result.report,
             issues: result.issues,

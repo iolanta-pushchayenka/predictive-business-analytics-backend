@@ -131,4 +131,17 @@ describe("runEda", () => {
 
         expect(response.eda.totalRevenue).toBe("0.3");
     });
+
+    it("includes valid dates with invalid sales amounts in History", () => {
+        const result = runEda({
+            ...validBody,
+            sessionKey: "history",
+            rows: [...validBody.rows, { Date: "2020-01-15", Sales: "invalid" }]
+        });
+        expect(result.dataQuality.report.invalidAmounts).toBe(1);
+        expect(result.dateRange).toEqual({
+            minDate: "2020-01-15",
+            maxDate: "2026-02-01"
+        });
+    });
 });

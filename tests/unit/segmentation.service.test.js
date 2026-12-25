@@ -151,4 +151,17 @@ describe("runSegmentationAnalysis", () => {
             });
         }
     });
+
+    it("includes normalized dates without customer or order IDs in History", () => {
+        const result = runSegmentationAnalysis(
+            createInput({
+                sessionKey: "history",
+                rows: [...rows, createRow("15/01/20", "100", "", "")]
+            })
+        );
+        expect(result.dateRange).toEqual({
+            minDate: "2020-01-15",
+            maxDate: "2026-01-10"
+        });
+    });
 });

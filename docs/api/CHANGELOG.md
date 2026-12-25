@@ -6,6 +6,17 @@ The project follows the versioning strategy described in [API Versioning Strateg
 
 ## [Unreleased]
 
+### Added
+
+- Added `dailySales`, `dailySalesByCategory`, `monthlySalesByCategory`, `salesPerformanceHeatmap`, and `revenueConcentration` to EDA results.
+- Added preliminary `salesForecasting` and `customerSegmentation` checks to `analysisEligibility`.
+
+### Documentation
+
+- Synchronized six successful analytical response examples with the updated `analytics-core` results.
+- Clarified data preparation, chart availability, forecast evaluation, SHAP explanations, and RFM clustering diagnostics.
+- Corrected email normalization guidance and clarified HTTP error responses.
+
 ### Planned
 
 - Analysis history endpoints.

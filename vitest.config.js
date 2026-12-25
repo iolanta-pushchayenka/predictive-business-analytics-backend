@@ -6,7 +6,7 @@ export default defineConfig({
             provider: "v8",
             include: ["src/**/*.js"],
             exclude: ["src/docs/**"],
-            reporter: ["text", "html"],
+            reporter: ["text", "html", "lcov"],
             thresholds: {
                 statements: 80,
                 branches: 80,
