@@ -21,6 +21,7 @@ if (process.env.NODE_ENV === "production") {
 // Allow requests from the deployed and local React frontend.
 const allowedOrigins = [
     process.env.FRONTEND_URL,
+    process.env.RESEARCH_FRONTEND_URL,
     "http://localhost:5173",
     "http://localhost:4173"
 ].filter(Boolean);
