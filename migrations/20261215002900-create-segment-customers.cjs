@@ -1,5 +1,6 @@
 "use strict";
 
+// Execute migration SQL inside a transaction.
 function execute({ sequelize }, sql) {
     return sequelize.transaction((transaction) =>
         sequelize.query(sql, { transaction })
@@ -27,11 +28,17 @@ module.exports = {
                     REFERENCES segment_profiles(segmentation_id, cluster_label)
                     DEFERRABLE INITIALLY DEFERRED
             );
+
             CREATE INDEX segment_customers_segmentation_cluster_idx
                 ON segment_customers (segmentation_id, cluster_label);
-        `
+
+            -- Allow the Backend write role to work with saved customers.
+            GRANT SELECT, INSERT, UPDATE, DELETE
+                ON TABLE segment_customers TO app_write;
+            `
         );
     },
+
     down(qi) {
         return execute(qi, "DROP TABLE segment_customers");
     }

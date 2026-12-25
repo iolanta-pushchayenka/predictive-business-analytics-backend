@@ -93,38 +93,44 @@ test("Segment customers on temporary PostgreSQL tables", async (t) => {
         )
     );
 
-    // pg_temp does not inherit public's ACL. Verify the actual defaults first,
-    // then mirror only those grants on this temporary table to test inheritance.
-    const acl =
-        await query(`SELECT pg_get_userbyid(grantee) AS role,privilege_type AS privilege
-        FROM pg_default_acl CROSS JOIN LATERAL aclexplode(defaclacl)
-        WHERE defaclrole='db_admin'::regrole AND defaclnamespace='public'::regnamespace
-        AND defaclobjtype='r' AND grantee IN ('app_read'::regrole,'app_write'::regrole)`);
-    for (const [role, expected] of Object.entries({
-        app_read: ["SELECT"],
-        app_write: ["DELETE", "INSERT", "SELECT", "UPDATE"]
-    })) {
-        const grants = acl
-            .filter((a) => a.role === role)
-            .map((a) => a.privilege)
-            .sort();
-        assert.deepEqual(grants, expected);
-        await query(
-            `GRANT ${expected.join(", ")} ON pg_temp.segment_customers TO ${role}`
-        );
-    }
-    const roles = await query(`SELECT rolname,rolsuper,
-        has_table_privilege(oid,'pg_temp.segment_customers','SELECT') AS read,
-        has_table_privilege(oid,'pg_temp.segment_customers','INSERT') AS insert_ok,
-        has_table_privilege(oid,'pg_temp.segment_customers','UPDATE') AS update_ok,
-        has_table_privilege(oid,'pg_temp.segment_customers','DELETE') AS delete_ok,
-        has_table_privilege(oid,'pg_temp.segment_customers','TRUNCATE') AS truncate_ok
-        FROM pg_roles WHERE rolname IN ('app_read','app_write','backend_user')`);
-    assert.equal(roles.length, 3);
+    // Verify that the migration explicitly granted access to app_write.
+    const grants = await query(`
+        SELECT a.privilege_type
+        FROM pg_class c
+        CROSS JOIN LATERAL aclexplode(c.relacl) a
+        WHERE c.oid = 'pg_temp.segment_customers'::regclass
+          AND a.grantee = 'app_write'::regrole
+        ORDER BY a.privilege_type
+    `);
+
+    assert.deepEqual(
+        grants.map((row) => row.privilege_type),
+        ["DELETE", "INSERT", "SELECT", "UPDATE"]
+    );
+
+    // Verify that backend_user inherits the required table privileges.
+    const roles = await query(`
+        SELECT
+            rolname,
+            rolsuper,
+            has_table_privilege(oid, 'pg_temp.segment_customers', 'SELECT') AS read,
+            has_table_privilege(oid, 'pg_temp.segment_customers', 'INSERT') AS insert_ok,
+            has_table_privilege(oid, 'pg_temp.segment_customers', 'UPDATE') AS update_ok,
+            has_table_privilege(oid, 'pg_temp.segment_customers', 'DELETE') AS delete_ok,
+            has_table_privilege(oid, 'pg_temp.segment_customers', 'TRUNCATE') AS truncate_ok
+        FROM pg_roles
+        WHERE rolname IN ('app_write', 'backend_user')
+    `);
+
+    assert.equal(roles.length, 2);
+
     for (const role of roles) {
-        assert.ok(role.read && !role.rolsuper && !role.truncate_ok);
-        for (const key of ["insert_ok", "update_ok", "delete_ok"])
-            assert.equal(role[key], role.rolname !== "app_read");
+        assert.equal(role.rolsuper, false);
+        assert.equal(role.read, true);
+        assert.equal(role.insert_ok, true);
+        assert.equal(role.update_ok, true);
+        assert.equal(role.delete_ok, true);
+        assert.equal(role.truncate_ok, false);
     }
 
     const parent = await Segmentation.findOne();
