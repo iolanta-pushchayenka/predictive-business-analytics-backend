@@ -1,10 +1,4 @@
 
--- PostgreSQL access-role bootstrap for the diploma project.
--- Run against the intended project database as its owner / PostgreSQL administrator.
--- Run BEFORE Sequelize migrations.
--- No passwords are stored in this file.
--- This file does NOT create the database itself.
-
 -- 1. Reusable privilege roles (no direct login).
 DO $roles$
 BEGIN
@@ -33,7 +27,8 @@ $roles$;
 
 -- 2. Assign privileges to connection users.
 GRANT app_write TO backend_user;
-GRANT db_admin TO migration_user;
+GRANT db_admin TO migration_user
+  WITH INHERIT FALSE, SET TRUE;
 
 -- Do not assign db_admin to backend_user.
 -- migration_user uses SET ROLE db_admin for migrations.
@@ -68,7 +63,8 @@ BEGIN
     'forecasts',
     'forecast_points',
     'segmentations',
-    'segment_profiles'
+    'segment_profiles',
+    'segment_customers'
   ] LOOP
     IF to_regclass(format('public.%I', table_name)) IS NOT NULL THEN
       EXECUTE format(
@@ -84,6 +80,17 @@ BEGIN
   END LOOP;
 END
 $grants$;
+
+-- 6. Protect Sequelize migration metadata.
+-- Run after migrations; repeat if SequelizeMeta is recreated.
+DO $metadata$
+BEGIN
+  IF to_regclass('public."SequelizeMeta"') IS NOT NULL THEN
+    REVOKE ALL PRIVILEGES ON TABLE public."SequelizeMeta"
+      FROM app_read, app_write;
+  END IF;
+END
+$metadata$;
 
 -- Configure passwords separately using a secure administrator session.
 -- Example in psql:

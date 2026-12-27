@@ -1,52 +1,112 @@
+# PostgreSQL OLTP Database Design
 
-# Database Design and Data Integrity
+## 1. Database Design Overview
 
-## 1. Data Integrity
+The platform uses PostgreSQL 17 with Sequelize to maintain a private analysis history for each user. A typical write creates a history entry or replaces one set of results within an existing entry. Relational keys express ownership across these records, and a transaction makes the entire write visible as one change. These operations fit a relational online transaction processing (OLTP) database.
 
-The application uses PostgreSQL 17 to maintain data integrity through primary keys, foreign keys, constraints, and transactions.
+The 14 application tables in the `public` schema cover user accounts, analysis sessions, dataset metadata and computed results for exploratory data analysis (EDA), sales forecasting and customer segmentation. In server-side analysis mode, several result types can share one session. The database retains dataset characteristics and a fingerprint without storing the original uploaded CSV files.
 
-The following mechanisms are implemented:
+The [Logical Database Schema](ER_diagram_dimploma.drawio.png) illustrates entity relationships. The [Data Dictionary](data_dictionary.md) documents the current column types, defaults and constraints.
 
-- **Primary Keys (PK):** Each application table has a UUID primary key that uniquely identifies its records.
-- **Foreign Keys (FK):** Foreign keys ensure that related records reference existing parent records. For example, `analyses.user_id` references `users.id`.
-- **NOT NULL:** Required fields cannot contain NULL values.
-- **UNIQUE:** Uniqueness constraints prevent duplicate values. For example, `users.email` must be unique, and `forecasts.analysis_id` allows only one forecast per analysis.
-- **CHECK:** Constraints validate stored values. For example, `kpi_results.total_revenue` cannot be negative, and correlation coefficients must be between -1 and 1.
-- **ON DELETE CASCADE:** When a parent record is deleted, its related records are automatically deleted. For example, deleting an analysis also removes its associated analytical results.
-**ON UPDATE CASCADE:** If a referenced primary key is updated, the corresponding foreign key values in related tables are updated automatically.
+## 2. Database Normalization
 
+The relational design separates account identity from analysis ownership. Each analysis references one user, while its dataset profile and analytical outputs reference the analysis. This lets a user run several analyses without duplicating account data and lets each result type share the same dataset metadata.
 
-The constraints were verified using test data and invalid INSERT operations. PostgreSQL successfully rejected negative revenue (SQLSTATE 23514), duplicate email addresses (SQLSTATE 23505), and foreign keys referencing nonexistent users (SQLSTATE 23503).
+| Principle                | Evidence in the relational design                                                                                                                                              |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| First normal form (1NF)  | Each row of `forecast_points` holds a single date and scalar estimates for that date. A longer forecast adds rows instead of additional date columns.                          |
+| Second normal form (2NF) | The composite business key `(analysis_id, sales_date)` determines `total_revenue` in `sales_trend_points`. Neither the analysis nor the date alone identifies a daily total.   |
+| Third normal form (3NF)  | An analysis ID determines its owner's `user_id`, which in turn determines the account email. Storing email only in `users` removes this transitive dependency from `analyses`. |
 
-## 2. Transaction Management
+The same distinction between record identity and business identity applies to segmentation. A profile has a UUID, but its cluster label identifies a cluster only in combination with the segmentation ID. Customer assignments reference that pair, leaving shared cluster statistics in the profile.
 
-PostgreSQL transactions are used to ensure that related database operations are executed atomically.
+The application also preserves analytical snapshots. Derived measures such as average order value and cluster percentage retain the values reported at calculation time. History retrieval can display these measures without access to the original CSV or a new model run.
 
-The Sequelize test-data seeder uses transactions to insert records into all 13 application tables. If an insertion fails, the transaction is rolled back, preventing partial insertion of test data.
+Three JSONB columns group nested results that the application reads with their parent record.
 
-The seeder also uses transactions when removing test records.
+- `kpi_results.eda_details` preserves chart series, monthly changes and the availability of optional analyses.
+- `forecasts.forecast_details` keeps evaluation windows, model coefficients and forecast explanations together.
+- `segmentations.segmentation_details` records the feature statistics, settings, centroids and evaluations needed to interpret a clustering run.
 
-During backend implementation, the same approach will be used when saving analysis results. An analysis record and its associated analytical results will be saved within a single transaction. If any required database operation fails, all changes made within that transaction will be rolled back.
+The normal form examples describe the relational core. Derived measures and nested snapshots limit the scope of any strict 3NF assessment.
 
-This approach helps prevent incomplete analysis records and maintains consistency between related tables.
+## 3. Data Integrity
 
-## 3. Database Normalization (3NF)
+Every application table has a UUID primary key. Foreign keys enforce parent relationships, while `NOT NULL` requires each analysis to have an owner. Single-column foreign keys specify both `ON UPDATE CASCADE` and `ON DELETE CASCADE`. For example, removing a forecast removes its dated points.
 
-The database structure was designed according to relational normalization principles up to Third Normal Form (3NF).
+A unique constraint on `dataset_profiles.analysis_id` allows at most one profile per analysis. The unique pair `(user_id, session_key)` prevents a user from creating duplicate sessions with the same non-null key. The database permits null session keys, but the application requires a valid UUID for session creation and reuse.
 
-**First Normal Form (1NF):** Each table has a primary key, and columns store individual values rather than repeating groups. For example, daily sales values are stored as separate records in `sales_trend_points`.
+The composite foreign key from `segment_customers(segmentation_id, cluster_label)` to `segment_profiles(segmentation_id, cluster_label)` prevents assignments to clusters belonging to another run. It uses `NO ACTION` for updates and deletes. With `DEFERRABLE INITIALLY DEFERRED`, PostgreSQL checks this relationship at transaction commit by default. Every remaining assignment must then match a profile.
 
-**Second Normal Form (2NF):** The database uses single-column primary keys and composite unique constraints for business identifiers. Non-key attributes depend on the complete corresponding key. For example, statistical values in `eda_summary_stats` are associated with a specific combination of `analysis_id` and `metric_name`, while customer segment characteristics depend on the combination of `segmentation_id` and `cluster_label`. No partial dependencies have been identified.
+**Negative revenue is allowed.** The current EDA revenue checks reject `NaN`. Forecast points require at least one of the model and baseline estimates, and each supplied estimate must be finite. Other `CHECK` constraints require dataset dates to be either both absent or in chronological order and validate JSONB keys, types and array lengths. For example, a forecast's explanation array must match its horizon. The [Data Dictionary](data_dictionary.md) gives the full column-level rules.
 
-**Third Normal Form (3NF):** Tables separate information according to its purpose, and non-key attributes are designed to avoid transitive dependencies.
+## 4. Transaction Management
 
-For example:
+Each call to [persistAnalysisResult](../../src/services/history/analysisPersistence.service.js) saves **one session and one analytical result type** in a Sequelize-managed transaction. The coordinator passes the same transaction to both services, so the session and result share a commit boundary.
 
-- `users` stores account information, while `analyses` stores analysis records and references users through `user_id`.
-- `dataset_profiles` stores dataset metadata separately from analysis records.
-- `forecasts` stores forecasting metrics, while `forecast_points` stores individual predicted values linked through `forecast_id`.
-- `segmentations` stores clustering results, while `segment_profiles` stores characteristics of individual clusters.
+1. **Identify the session.** The [session service](../../src/services/history/analysisSession.service.js) queries by authenticated user ID and session key. It locks an existing analysis with `SELECT ... FOR UPDATE`. For a new session, it inserts the analysis and its dataset profile.
+2. **Verify reuse.** The service calculates a SHA-256 fingerprint from the rows, columns, mapping and formats. PostgreSQL checks the length of a supplied fingerprint (32 bytes). The service compares the calculated value with the stored one and rejects a mismatch with HTTP 409. Missing fingerprint metadata also prevents reuse.
+3. **Replace one result.** Each writer locks the analysis row before deleting and recreating its own records. The EDA writer replaces KPIs, sales trends, category totals and distribution bins. The forecast writer replaces the forecast and its points. The segmentation writer replaces the run, profiles and assignments. Writes to the same analysis serialize on the row lock, and other result types remain unchanged.
+4. **Finish the write.** Sequelize requests `COMMIT` when the callback completes successfully. A callback error triggers `ROLLBACK`, removing uncommitted inserts and undoing deletions. A deferred constraint violation also prevents the transaction from committing.
 
-The database intentionally stores calculated analytical results, such as total revenue and descriptive statistics, to support analysis history without retaining original CSV files. These values represent results at different levels of aggregation rather than unnecessary duplication of user information.
+Two concurrent requests can both find no existing row to lock. The unique session key pair resolves the competing inserts. On a Sequelize uniqueness error, the coordinator retries the operation once in a new transaction, allowing it to find and verify a session created by the other request.
 
-This structure reduces data redundancy, separates responsibilities between tables, and supports consistent storage and retrieval of analytical results.
+**Test evidence.** The [unit suite](../../tests/unit/analysisPersistence.test.js) simulates transaction outcomes and checks retry handling. The reported local Docker run of the [database test script](../../scripts/test-combined-history.js) on PostgreSQL 17.12 confirmed combined EDA, Forecast and Segmentation persistence and a repeated EDA save without duplicates. A failed initial save rolled back without leaving an analysis. The failed forecast replacement preserved the original forecast ID and points because validation failed before deletion.
+
+A separate rollback test deleted the existing forecast points and confirmed that none remained inside the transaction. Setting `train_count` to 1 then violated `forecasts_values_check` (SQLSTATE `23514`). After rollback, reads outside the transaction confirmed that the forecast and all original points were unchanged.
+
+## 5. Roles and Security
+
+The [role configuration](database_role.sql) creates non-superuser roles and separates reusable privileges from connection accounts.
+
+| Role             | Intended access                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------- |
+| `app_read`       | No login. Schema usage and table reads.                                                           |
+| `app_write`      | No login. Schema usage plus `SELECT`, `INSERT`, `UPDATE` and `DELETE`.                            |
+| `db_admin`       | No login. All privileges on the `public` schema and ownership of objects created under this role. |
+| `backend_user`   | Runtime login with membership in `app_write`.                                                     |
+| `migration_user` | Migration login with membership in `db_admin`.                                                    |
+
+The [application connection](../../src/db/sequelize.js) uses runtime credentials. The [migration connection](../../config/common.cjs) uses separate credentials and runs `SET ROLE db_admin` after connecting. The `migration_user` account can switch to `db_admin` but does not automatically inherit its administrative privileges. Both configurations enable certificate verification for production TLS connections.
+
+The role configuration grants access to all 14 application tables, including `segment_customers`. Migration M20 also explicitly grants CRUD privileges on this table to `app_write`. Default privileges apply to future tables created by `db_admin` in the `public` schema but do not modify existing tables retroactively.
+
+**Deployment order.** Default grants can also apply to `SequelizeMeta` when `db_admin` creates it, even though the application table list excludes it.
+
+1. Configure roles, schema permissions and default privileges (sections 1–4 of [database_role.sql](database_role.sql)).
+2. Run Sequelize migrations as `migration_user` with `SET ROLE db_admin`.
+3. Apply the application table grants in section 5, including `segment_customers`.
+4. Once `SequelizeMeta` exists, run section 6 to revoke all privileges on it from `app_read` and `app_write`. Repeat this step if the table is recreated.
+5. Verify effective application table permissions and confirm that application roles and `backend_user` have no access to `SequelizeMeta`.
+
+Production privileges were independently inspected in Supabase using read-only PostgreSQL catalog queries. All five roles were confirmed to be non-superusers. The `backend_user` account has CRUD privileges on all 14 application tables but cannot create objects in the `public` schema, truncate `segment_customers` or update `SequelizeMeta`. The `migration_user` account can execute `SET ROLE db_admin` without automatically inheriting its privileges. The missing `SELECT` privilege on `segment_customers` was corrected through a targeted grant executed under `db_admin` in a transaction. A subsequent production verification confirmed that `app_read` can now read the table.
+
+The [authentication service](../../src/services/auth.service.js) uses Argon2id for password hashing. The application scopes history reads to the authenticated user. For customer pseudonymization, the [segmentation service](../../src/services/history/segmentationPersistence.service.js) stores sequential references such as `Customer 1` in place of source identifiers. Their numbering is local to the result.
+
+## 6. Schema Versioning
+
+Git tracks 20 timestamped [Sequelize migrations](../../migrations/). Each file provides an `up` operation for the forward change and a `down` operation for its reversal. Reversing a schema change does not guarantee recovery of dropped data.
+
+The development command `npx sequelize-cli db:migrate --config config/common.cjs --env development` applies pending migrations in timestamp order. Sequelize CLI uses the internal `SequelizeMeta` table to record applied filenames and determine which migrations remain pending.
+
+M16–M20 introduce session metadata, revise the three analytical result structures and add customer assignments. The reported local Docker verification on PostgreSQL 17.12 confirmed that all 20 migrations were registered in `SequelizeMeta`.
+
+### Demonstration Data
+
+For the final schema, apply all 20 migrations before running the two seeders in order on the dedicated local test database.
+
+1. [20261114105514-demo-database-tests.cjs](../../seeders/20261114105514-demo-database-tests.cjs) inserts 30 records across 13 tables.
+2. [20261215003000-demo-segment-customers.cjs](../../seeders/20261215003000-demo-segment-customers.cjs) adds 64 customers to the three clusters (23, 31 and 10). It checks the local test connection settings, database name and roles before writing.
+
+Together these datasets contribute 94 records across all 14 application tables. An existing test database may contain additional records. The seeders demonstrate database structure and integrity. The current history API may be unable to reconstruct results from the original legacy records.
+
+## 7. Indexes and Optimization
+
+PostgreSQL automatically creates unique B-tree indexes for primary keys and unique constraints. The session lookup uses both columns of the unique user/session pair. The unique key on `(forecast_id, forecast_date)` also matches retrieval of a single forecast's points in date order.
+
+Two additional B-tree indexes address other access patterns.
+
+- **`analyses_user_created_at_idx`** on `(user_id, created_at DESC)` matches the owner filter and newest-first ordering in the [history query](../../src/services/history/historyRead.service.js). The query uses `id DESC` to break timestamp ties, so the index covers only the leading sort criterion.
+- **`segment_customers_segmentation_cluster_idx`** on `(segmentation_id, cluster_label)` lets PostgreSQL locate referencing assignments when a profile key changes or a profile is deleted. Its leading column also matches the deletion of all customer assignments for one segmentation during replacement.
+
+The [customer history query](../../src/services/history/segmentationRead.service.js) filters by segmentation and orders by position. The unique index on `(segmentation_id, position)` matches that specific ordering. These comparisons describe available access paths without assuming a particular query plan or measured speedup.

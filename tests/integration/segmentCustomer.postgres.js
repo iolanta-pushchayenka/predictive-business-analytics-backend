@@ -183,6 +183,12 @@ test("Segment customers on temporary PostgreSQL tables", async (t) => {
         await rejects(insert(patch), "23514");
     }
     await rejects(insert({ customer_ref: null }), "23502");
+    await assert.rejects(
+        insert({ id: read.SegmentCustomers[0].id }),
+        (error) =>
+            error.parent?.code === "23505" &&
+            error.parent.constraint === "segment_customers_pkey"
+    );
     await rejects(insert({ position: 0 }), "23505");
     await rejects(insert({ customer_ref: "Customer 2" }), "23505");
     await rejects(insert({ segmentation_id: randomUUID() }), "23503");
