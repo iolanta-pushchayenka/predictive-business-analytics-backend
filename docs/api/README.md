@@ -6,7 +6,7 @@ This directory contains the API documentation for the **Predictive Business Anal
 
 The backend is developed using Node.js and Express.js, with PostgreSQL for data storage and Sequelize ORM for database operations.
 
-The current API provides user authentication, dataset validation, exploratory data analysis (EDA), sales forecasting, and customer segmentation. Analytical calculations are performed using the shared `analytics-core` library.
+The current API provides user authentication, dataset validation, exploratory data analysis (EDA), sales forecasting, customer segmentation, and analysis history. Analytical calculations are performed using the shared `analytics-core` library.
 
 The API follows REST principles and is documented using the OpenAPI 3.1.0 specification.
 
@@ -50,6 +50,8 @@ The currently implemented API provides the following operations:
 | POST   | `/api/analyses/eda`          | Perform exploratory data analysis               | JWT required   |
 | POST   | `/api/analyses/forecast`     | Generate a sales revenue forecast               | JWT required   |
 | POST   | `/api/analyses/segmentation` | Perform RFM-based K-means customer segmentation | JWT required   |
+| GET    | `/api/analyses/history` | List saved analyses | JWT required |
+| GET    | `/api/analyses/history/{analysisId}` | Restore a saved analysis | JWT required |
 
 Protected endpoints require JWT Bearer authentication using the `Authorization` header.
 
@@ -57,7 +59,7 @@ Protected endpoints require JWT Bearer authentication using the `Authorization` 
 
 ### Analytical API Requests
 
-All four analytical endpoints accept these JSON fields:
+All four analytical POST endpoints accept these JSON fields:
 
 - `rows` — parsed CSV records.
 - `columns` — original CSV column names.
@@ -140,7 +142,7 @@ Automatic mode compares K values from 2 through the smaller of 5 and the custome
 
 Missing required mappings or invalid options return HTTP 400. HTTP 422 covers customer count limits, insufficient distinct points for K, cluster initialization or repair failures, and automatic selection without a converged candidate.
 
-EDA, forecasting, and segmentation return results without storing the source data or calculation results. Detailed request and response definitions are available in [openapi.yaml](openapi.yaml).
+Detailed request and response definitions are available in [openapi.yaml](openapi.yaml).
 
 ## API Validation
 
@@ -160,20 +162,13 @@ Backend CI runs Redocly and checks the documented analytics examples against HTT
 npm test -- tests/integration/openapi-examples.test.js
 ```
 
-## Current Scope and Planned API Endpoints
+## Analysis History
 
-The following endpoints remain planned for future development:
+Client-side calculations run in the browser and do not create backend history. Server-side validation never saves results. EDA, forecasting, and segmentation save results in PostgreSQL only when the JSON request includes a `sessionKey` UUID. The source CSV file and raw rows are not stored in PostgreSQL.
 
-| Method | Endpoint            | Description                                              |
-| ------ | ------------------- | -------------------------------------------------------- |
-| GET    | `/api/analyses`     | Retrieve the authenticated user's saved analysis history |
-| GET    | `/api/analyses/:id` | Retrieve saved analysis results                          |     |
+Reuse the same key and dataset for related calculations. Each successful save returns the same `analysisId`. Repeating an operation replaces its previous result. A different dataset or preparation settings under the same key cause HTTP 409.
 
-**Note:** These endpoints are preliminary and have not yet been implemented. Their paths and request/response schemas may change during development. The OpenAPI specification covers the current public API.
-
-Client-side analysis is performed locally in the browser without sending source CSV data or calculated results to the backend for storage.
-
-Analysis history is planned exclusively for server-side processing.
+Use `GET /api/analyses/history` to list your analyses and `GET /api/analyses/history/{analysisId}` to restore the available results. See the [integration tutorial](guides/integration-tutorial.md#86-save-and-restore-an-analysis) for a complete example.
 
 ## Documentation Strategy and Maintenance
 
@@ -209,6 +204,6 @@ This approach helps keep the documentation consistent with the implemented API.
 
 ### Current Limitations
 
-The OpenAPI specification documents the public endpoints under `/api`. Analysis History remains planned.
+The OpenAPI specification documents the public endpoints under `/api`.
 
 The API currently provides a single documented contract version and does not support multiple concurrently maintained API versions.

@@ -1,0 +1,933 @@
+{
+    "eda": {
+        "totalRevenue": "11830",
+        "numberOfOrders": 70,
+        "averageOrderValue": "169.00",
+        "uniqueCustomers": 5,
+        "revenueConcentration": {
+            "status": "available",
+            "reason": null,
+            "customerCount": 5,
+            "top20Count": 1,
+            "remainingCount": 4,
+            "top20Revenue": 2422,
+            "remainingRevenue": 9408,
+            "totalRevenue": 11830,
+            "top20RevenuePercent": 20.473372781065088,
+            "remainingRevenuePercent": 79.5266272189349,
+            "customersFor80Percent": 4
+        },
+        "monthlyChanges": {
+            "currentMonth": "2024-03",
+            "previousMonth": "2024-02",
+            "changes": {
+                "totalSales": "-58.4%",
+                "orders": "-65.5%",
+                "customers": "0.0%",
+                "averageOrderValue": "+20.5%"
+            }
+        },
+        "monthlySales": [
+            {
+                "month": "2024-01",
+                "revenue": 4030
+            },
+            {
+                "month": "2024-02",
+                "revenue": 5510
+            },
+            {
+                "month": "2024-03",
+                "revenue": 2290
+            }
+        ],
+        "dailySales": [
+            {
+                "date": "2024-01-01",
+                "revenue": 100
+            },
+            {
+                "date": "2024-01-02",
+                "revenue": 102
+            },
+            {
+                "date": "2024-01-03",
+                "revenue": 104
+            },
+            {
+                "date": "2024-01-04",
+                "revenue": 106
+            },
+            {
+                "date": "2024-01-05",
+                "revenue": 108
+            },
+            {
+                "date": "2024-01-06",
+                "revenue": 110
+            },
+            {
+                "date": "2024-01-07",
+                "revenue": 112
+            },
+            {
+                "date": "2024-01-08",
+                "revenue": 114
+            },
+            {
+                "date": "2024-01-09",
+                "revenue": 116
+            },
+            {
+                "date": "2024-01-10",
+                "revenue": 118
+            },
+            {
+                "date": "2024-01-11",
+                "revenue": 120
+            },
+            {
+                "date": "2024-01-12",
+                "revenue": 122
+            },
+            {
+                "date": "2024-01-13",
+                "revenue": 124
+            },
+            {
+                "date": "2024-01-14",
+                "revenue": 126
+            },
+            {
+                "date": "2024-01-15",
+                "revenue": 128
+            },
+            {
+                "date": "2024-01-16",
+                "revenue": 130
+            },
+            {
+                "date": "2024-01-17",
+                "revenue": 132
+            },
+            {
+                "date": "2024-01-18",
+                "revenue": 134
+            },
+            {
+                "date": "2024-01-19",
+                "revenue": 136
+            },
+            {
+                "date": "2024-01-20",
+                "revenue": 138
+            },
+            {
+                "date": "2024-01-21",
+                "revenue": 140
+            },
+            {
+                "date": "2024-01-22",
+                "revenue": 142
+            },
+            {
+                "date": "2024-01-23",
+                "revenue": 144
+            },
+            {
+                "date": "2024-01-24",
+                "revenue": 146
+            },
+            {
+                "date": "2024-01-25",
+                "revenue": 148
+            },
+            {
+                "date": "2024-01-26",
+                "revenue": 150
+            },
+            {
+                "date": "2024-01-27",
+                "revenue": 152
+            },
+            {
+                "date": "2024-01-28",
+                "revenue": 154
+            },
+            {
+                "date": "2024-01-29",
+                "revenue": 156
+            },
+            {
+                "date": "2024-01-30",
+                "revenue": 158
+            },
+            {
+                "date": "2024-01-31",
+                "revenue": 160
+            },
+            {
+                "date": "2024-02-01",
+                "revenue": 162
+            },
+            {
+                "date": "2024-02-02",
+                "revenue": 164
+            },
+            {
+                "date": "2024-02-03",
+                "revenue": 166
+            },
+            {
+                "date": "2024-02-04",
+                "revenue": 168
+            },
+            {
+                "date": "2024-02-05",
+                "revenue": 170
+            },
+            {
+                "date": "2024-02-06",
+                "revenue": 172
+            },
+            {
+                "date": "2024-02-07",
+                "revenue": 174
+            },
+            {
+                "date": "2024-02-08",
+                "revenue": 176
+            },
+            {
+                "date": "2024-02-09",
+                "revenue": 178
+            },
+            {
+                "date": "2024-02-10",
+                "revenue": 180
+            },
+            {
+                "date": "2024-02-11",
+                "revenue": 182
+            },
+            {
+                "date": "2024-02-12",
+                "revenue": 184
+            },
+            {
+                "date": "2024-02-13",
+                "revenue": 186
+            },
+            {
+                "date": "2024-02-14",
+                "revenue": 188
+            },
+            {
+                "date": "2024-02-15",
+                "revenue": 190
+            },
+            {
+                "date": "2024-02-16",
+                "revenue": 192
+            },
+            {
+                "date": "2024-02-17",
+                "revenue": 194
+            },
+            {
+                "date": "2024-02-18",
+                "revenue": 196
+            },
+            {
+                "date": "2024-02-19",
+                "revenue": 198
+            },
+            {
+                "date": "2024-02-20",
+                "revenue": 200
+            },
+            {
+                "date": "2024-02-21",
+                "revenue": 202
+            },
+            {
+                "date": "2024-02-22",
+                "revenue": 204
+            },
+            {
+                "date": "2024-02-23",
+                "revenue": 206
+            },
+            {
+                "date": "2024-02-24",
+                "revenue": 208
+            },
+            {
+                "date": "2024-02-25",
+                "revenue": 210
+            },
+            {
+                "date": "2024-02-26",
+                "revenue": 212
+            },
+            {
+                "date": "2024-02-27",
+                "revenue": 214
+            },
+            {
+                "date": "2024-02-28",
+                "revenue": 216
+            },
+            {
+                "date": "2024-02-29",
+                "revenue": 218
+            },
+            {
+                "date": "2024-03-01",
+                "revenue": 220
+            },
+            {
+                "date": "2024-03-02",
+                "revenue": 222
+            },
+            {
+                "date": "2024-03-03",
+                "revenue": 224
+            },
+            {
+                "date": "2024-03-04",
+                "revenue": 226
+            },
+            {
+                "date": "2024-03-05",
+                "revenue": 228
+            },
+            {
+                "date": "2024-03-06",
+                "revenue": 230
+            },
+            {
+                "date": "2024-03-07",
+                "revenue": 232
+            },
+            {
+                "date": "2024-03-08",
+                "revenue": 234
+            },
+            {
+                "date": "2024-03-09",
+                "revenue": 236
+            },
+            {
+                "date": "2024-03-10",
+                "revenue": 238
+            }
+        ],
+        "salesPerformanceHeatmap": [
+            {
+                "year": 2024,
+                "month": 1,
+                "weekdayIndex": 0,
+                "totalRevenue": 640,
+                "averageRevenue": 128,
+                "daysCount": 5
+            },
+            {
+                "year": 2024,
+                "month": 1,
+                "weekdayIndex": 1,
+                "totalRevenue": 650,
+                "averageRevenue": 130,
+                "daysCount": 5
+            },
+            {
+                "year": 2024,
+                "month": 1,
+                "weekdayIndex": 2,
+                "totalRevenue": 660,
+                "averageRevenue": 132,
+                "daysCount": 5
+            },
+            {
+                "year": 2024,
+                "month": 1,
+                "weekdayIndex": 3,
+                "totalRevenue": 508,
+                "averageRevenue": 127,
+                "daysCount": 4
+            },
+            {
+                "year": 2024,
+                "month": 1,
+                "weekdayIndex": 4,
+                "totalRevenue": 516,
+                "averageRevenue": 129,
+                "daysCount": 4
+            },
+            {
+                "year": 2024,
+                "month": 1,
+                "weekdayIndex": 5,
+                "totalRevenue": 524,
+                "averageRevenue": 131,
+                "daysCount": 4
+            },
+            {
+                "year": 2024,
+                "month": 1,
+                "weekdayIndex": 6,
+                "totalRevenue": 532,
+                "averageRevenue": 133,
+                "daysCount": 4
+            },
+            {
+                "year": 2024,
+                "month": 2,
+                "weekdayIndex": 0,
+                "totalRevenue": 764,
+                "averageRevenue": 191,
+                "daysCount": 4
+            },
+            {
+                "year": 2024,
+                "month": 2,
+                "weekdayIndex": 1,
+                "totalRevenue": 772,
+                "averageRevenue": 193,
+                "daysCount": 4
+            },
+            {
+                "year": 2024,
+                "month": 2,
+                "weekdayIndex": 2,
+                "totalRevenue": 780,
+                "averageRevenue": 195,
+                "daysCount": 4
+            },
+            {
+                "year": 2024,
+                "month": 2,
+                "weekdayIndex": 3,
+                "totalRevenue": 950,
+                "averageRevenue": 190,
+                "daysCount": 5
+            },
+            {
+                "year": 2024,
+                "month": 2,
+                "weekdayIndex": 4,
+                "totalRevenue": 740,
+                "averageRevenue": 185,
+                "daysCount": 4
+            },
+            {
+                "year": 2024,
+                "month": 2,
+                "weekdayIndex": 5,
+                "totalRevenue": 748,
+                "averageRevenue": 187,
+                "daysCount": 4
+            },
+            {
+                "year": 2024,
+                "month": 2,
+                "weekdayIndex": 6,
+                "totalRevenue": 756,
+                "averageRevenue": 189,
+                "daysCount": 4
+            },
+            {
+                "year": 2024,
+                "month": 3,
+                "weekdayIndex": 0,
+                "totalRevenue": 226,
+                "averageRevenue": 226,
+                "daysCount": 1
+            },
+            {
+                "year": 2024,
+                "month": 3,
+                "weekdayIndex": 1,
+                "totalRevenue": 228,
+                "averageRevenue": 228,
+                "daysCount": 1
+            },
+            {
+                "year": 2024,
+                "month": 3,
+                "weekdayIndex": 2,
+                "totalRevenue": 230,
+                "averageRevenue": 230,
+                "daysCount": 1
+            },
+            {
+                "year": 2024,
+                "month": 3,
+                "weekdayIndex": 3,
+                "totalRevenue": 232,
+                "averageRevenue": 232,
+                "daysCount": 1
+            },
+            {
+                "year": 2024,
+                "month": 3,
+                "weekdayIndex": 4,
+                "totalRevenue": 454,
+                "averageRevenue": 227,
+                "daysCount": 2
+            },
+            {
+                "year": 2024,
+                "month": 3,
+                "weekdayIndex": 5,
+                "totalRevenue": 458,
+                "averageRevenue": 229,
+                "daysCount": 2
+            },
+            {
+                "year": 2024,
+                "month": 3,
+                "weekdayIndex": 6,
+                "totalRevenue": 462,
+                "averageRevenue": 231,
+                "daysCount": 2
+            }
+        ],
+        "salesByCategory": [],
+        "monthlySalesByCategory": [],
+        "dailySalesByCategory": [],
+        "salesDistribution": [
+            {
+                "range": "100–127.6",
+                "axisLabel": "127.6",
+                "min": 100,
+                "max": 127.6,
+                "count": 14
+            },
+            {
+                "range": "127.6–155.2",
+                "axisLabel": "155.2",
+                "min": 127.6,
+                "max": 155.2,
+                "count": 14
+            },
+            {
+                "range": "155.2–182.8",
+                "axisLabel": "182.8",
+                "min": 155.2,
+                "max": 182.8,
+                "count": 14
+            },
+            {
+                "range": "182.8–210.4",
+                "axisLabel": "210.4",
+                "min": 182.8,
+                "max": 210.4,
+                "count": 14
+            },
+            {
+                "range": "210.4–238",
+                "axisLabel": "238",
+                "min": 210.4,
+                "max": 238,
+                "count": 14
+            }
+        ],
+        "correlationAnalysis": {
+            "status": "unavailable",
+            "reason": "insufficient_numeric_columns",
+            "columns": [
+                "Sales"
+            ],
+            "matrix": [],
+            "stats": {}
+        }
+    },
+    "dataQuality": {
+        "report": {
+            "totalRows": 70,
+            "validDateRows": 70,
+            "validAmountRows": 70,
+            "validSalesRows": 70,
+            "missingDates": 0,
+            "invalidDates": 0,
+            "missingAmounts": 0,
+            "invalidAmounts": 0,
+            "negativeAmounts": 0,
+            "zeroAmounts": 0,
+            "highValueOutlierCount": 0,
+            "missingCustomerIds": 0
+        },
+        "issues": [],
+        "outlierAnalysis": {
+            "status": "available",
+            "reason": null,
+            "eligibleCount": 70,
+            "q1": "134.5",
+            "q3": "203.5",
+            "iqr": "69",
+            "upperThreshold": "307"
+        },
+        "analysisEligibility": {
+            "overallNetSales": {
+                "status": "available",
+                "reason": null,
+                "unmappedFields": [],
+                "eligibleCount": 70,
+                "excludedCount": 0,
+                "eligibleRecordNumbers": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17,
+                    18,
+                    19,
+                    20,
+                    21,
+                    22,
+                    23,
+                    24,
+                    25,
+                    26,
+                    27,
+                    28,
+                    29,
+                    30,
+                    31,
+                    32,
+                    33,
+                    34,
+                    35,
+                    36,
+                    37,
+                    38,
+                    39,
+                    40,
+                    41,
+                    42,
+                    43,
+                    44,
+                    45,
+                    46,
+                    47,
+                    48,
+                    49,
+                    50,
+                    51,
+                    52,
+                    53,
+                    54,
+                    55,
+                    56,
+                    57,
+                    58,
+                    59,
+                    60,
+                    61,
+                    62,
+                    63,
+                    64,
+                    65,
+                    66,
+                    67,
+                    68,
+                    69,
+                    70
+                ],
+                "excludedRecords": []
+            },
+            "dailySalesTrends": {
+                "status": "available",
+                "reason": null,
+                "unmappedFields": [],
+                "eligibleCount": 70,
+                "excludedCount": 0,
+                "eligibleRecordNumbers": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17,
+                    18,
+                    19,
+                    20,
+                    21,
+                    22,
+                    23,
+                    24,
+                    25,
+                    26,
+                    27,
+                    28,
+                    29,
+                    30,
+                    31,
+                    32,
+                    33,
+                    34,
+                    35,
+                    36,
+                    37,
+                    38,
+                    39,
+                    40,
+                    41,
+                    42,
+                    43,
+                    44,
+                    45,
+                    46,
+                    47,
+                    48,
+                    49,
+                    50,
+                    51,
+                    52,
+                    53,
+                    54,
+                    55,
+                    56,
+                    57,
+                    58,
+                    59,
+                    60,
+                    61,
+                    62,
+                    63,
+                    64,
+                    65,
+                    66,
+                    67,
+                    68,
+                    69,
+                    70
+                ],
+                "excludedRecords": []
+            },
+            "salesByCategory": {
+                "status": "unavailable",
+                "reason": "unmapped_required_fields",
+                "unmappedFields": [
+                    "category"
+                ],
+                "eligibleCount": 0,
+                "excludedCount": 70,
+                "eligibleRecordNumbers": [],
+                "excludedRecords": []
+            },
+            "customerLinkedSales": {
+                "status": "available",
+                "reason": null,
+                "unmappedFields": [],
+                "eligibleCount": 70,
+                "excludedCount": 0,
+                "eligibleRecordNumbers": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17,
+                    18,
+                    19,
+                    20,
+                    21,
+                    22,
+                    23,
+                    24,
+                    25,
+                    26,
+                    27,
+                    28,
+                    29,
+                    30,
+                    31,
+                    32,
+                    33,
+                    34,
+                    35,
+                    36,
+                    37,
+                    38,
+                    39,
+                    40,
+                    41,
+                    42,
+                    43,
+                    44,
+                    45,
+                    46,
+                    47,
+                    48,
+                    49,
+                    50,
+                    51,
+                    52,
+                    53,
+                    54,
+                    55,
+                    56,
+                    57,
+                    58,
+                    59,
+                    60,
+                    61,
+                    62,
+                    63,
+                    64,
+                    65,
+                    66,
+                    67,
+                    68,
+                    69,
+                    70
+                ],
+                "excludedRecords": []
+            },
+            "customerSalesByDate": {
+                "status": "available",
+                "reason": null,
+                "unmappedFields": [],
+                "eligibleCount": 70,
+                "excludedCount": 0,
+                "eligibleRecordNumbers": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17,
+                    18,
+                    19,
+                    20,
+                    21,
+                    22,
+                    23,
+                    24,
+                    25,
+                    26,
+                    27,
+                    28,
+                    29,
+                    30,
+                    31,
+                    32,
+                    33,
+                    34,
+                    35,
+                    36,
+                    37,
+                    38,
+                    39,
+                    40,
+                    41,
+                    42,
+                    43,
+                    44,
+                    45,
+                    46,
+                    47,
+                    48,
+                    49,
+                    50,
+                    51,
+                    52,
+                    53,
+                    54,
+                    55,
+                    56,
+                    57,
+                    58,
+                    59,
+                    60,
+                    61,
+                    62,
+                    63,
+                    64,
+                    65,
+                    66,
+                    67,
+                    68,
+                    69,
+                    70
+                ],
+                "excludedRecords": []
+            },
+            "salesForecasting": {
+                "status": "available",
+                "reason": null,
+                "eligibleCount": 70,
+                "excludedCount": 0,
+                "dailyObservations": 70,
+                "trainDays": 49,
+                "validationDays": 10,
+                "testDays": 11
+            },
+            "customerSegmentation": {
+                "status": "available",
+                "reason": null,
+                "eligibleCount": 70,
+                "excludedCount": 0,
+                "customerCount": 5,
+                "distinctFeatureCount": 5
+            }
+        },
+        "integrity": {
+            "status": "passed",
+            "violations": []
+        }
+    },
+    "metrics": {
+        "preparationMs": 39.15100000000001,
+        "edaMs": 26.35809999999998,
+        "totalMs": 65.61070000000001
+    },
+    "analysisId": "2e65a176-530f-4529-931e-ea3650c147b7"
+}

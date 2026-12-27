@@ -1,0 +1,443 @@
+{
+    "columns": [
+        "Date",
+        "Sales",
+        "Customer",
+        "Order"
+    ],
+    "rows": [
+        {
+            "Date": "2024-01-01",
+            "Sales": "100",
+            "Customer": "C1",
+            "Order": "O1"
+        },
+        {
+            "Date": "2024-01-02",
+            "Sales": "102",
+            "Customer": "C2",
+            "Order": "O2"
+        },
+        {
+            "Date": "2024-01-03",
+            "Sales": "104",
+            "Customer": "C3",
+            "Order": "O3"
+        },
+        {
+            "Date": "2024-01-04",
+            "Sales": "106",
+            "Customer": "C4",
+            "Order": "O4"
+        },
+        {
+            "Date": "2024-01-05",
+            "Sales": "108",
+            "Customer": "C5",
+            "Order": "O5"
+        },
+        {
+            "Date": "2024-01-06",
+            "Sales": "110",
+            "Customer": "C1",
+            "Order": "O6"
+        },
+        {
+            "Date": "2024-01-07",
+            "Sales": "112",
+            "Customer": "C2",
+            "Order": "O7"
+        },
+        {
+            "Date": "2024-01-08",
+            "Sales": "114",
+            "Customer": "C3",
+            "Order": "O8"
+        },
+        {
+            "Date": "2024-01-09",
+            "Sales": "116",
+            "Customer": "C4",
+            "Order": "O9"
+        },
+        {
+            "Date": "2024-01-10",
+            "Sales": "118",
+            "Customer": "C5",
+            "Order": "O10"
+        },
+        {
+            "Date": "2024-01-11",
+            "Sales": "120",
+            "Customer": "C1",
+            "Order": "O11"
+        },
+        {
+            "Date": "2024-01-12",
+            "Sales": "122",
+            "Customer": "C2",
+            "Order": "O12"
+        },
+        {
+            "Date": "2024-01-13",
+            "Sales": "124",
+            "Customer": "C3",
+            "Order": "O13"
+        },
+        {
+            "Date": "2024-01-14",
+            "Sales": "126",
+            "Customer": "C4",
+            "Order": "O14"
+        },
+        {
+            "Date": "2024-01-15",
+            "Sales": "128",
+            "Customer": "C5",
+            "Order": "O15"
+        },
+        {
+            "Date": "2024-01-16",
+            "Sales": "130",
+            "Customer": "C1",
+            "Order": "O16"
+        },
+        {
+            "Date": "2024-01-17",
+            "Sales": "132",
+            "Customer": "C2",
+            "Order": "O17"
+        },
+        {
+            "Date": "2024-01-18",
+            "Sales": "134",
+            "Customer": "C3",
+            "Order": "O18"
+        },
+        {
+            "Date": "2024-01-19",
+            "Sales": "136",
+            "Customer": "C4",
+            "Order": "O19"
+        },
+        {
+            "Date": "2024-01-20",
+            "Sales": "138",
+            "Customer": "C5",
+            "Order": "O20"
+        },
+        {
+            "Date": "2024-01-21",
+            "Sales": "140",
+            "Customer": "C1",
+            "Order": "O21"
+        },
+        {
+            "Date": "2024-01-22",
+            "Sales": "142",
+            "Customer": "C2",
+            "Order": "O22"
+        },
+        {
+            "Date": "2024-01-23",
+            "Sales": "144",
+            "Customer": "C3",
+            "Order": "O23"
+        },
+        {
+            "Date": "2024-01-24",
+            "Sales": "146",
+            "Customer": "C4",
+            "Order": "O24"
+        },
+        {
+            "Date": "2024-01-25",
+            "Sales": "148",
+            "Customer": "C5",
+            "Order": "O25"
+        },
+        {
+            "Date": "2024-01-26",
+            "Sales": "150",
+            "Customer": "C1",
+            "Order": "O26"
+        },
+        {
+            "Date": "2024-01-27",
+            "Sales": "152",
+            "Customer": "C2",
+            "Order": "O27"
+        },
+        {
+            "Date": "2024-01-28",
+            "Sales": "154",
+            "Customer": "C3",
+            "Order": "O28"
+        },
+        {
+            "Date": "2024-01-29",
+            "Sales": "156",
+            "Customer": "C4",
+            "Order": "O29"
+        },
+        {
+            "Date": "2024-01-30",
+            "Sales": "158",
+            "Customer": "C5",
+            "Order": "O30"
+        },
+        {
+            "Date": "2024-01-31",
+            "Sales": "160",
+            "Customer": "C1",
+            "Order": "O31"
+        },
+        {
+            "Date": "2024-02-01",
+            "Sales": "162",
+            "Customer": "C2",
+            "Order": "O32"
+        },
+        {
+            "Date": "2024-02-02",
+            "Sales": "164",
+            "Customer": "C3",
+            "Order": "O33"
+        },
+        {
+            "Date": "2024-02-03",
+            "Sales": "166",
+            "Customer": "C4",
+            "Order": "O34"
+        },
+        {
+            "Date": "2024-02-04",
+            "Sales": "168",
+            "Customer": "C5",
+            "Order": "O35"
+        },
+        {
+            "Date": "2024-02-05",
+            "Sales": "170",
+            "Customer": "C1",
+            "Order": "O36"
+        },
+        {
+            "Date": "2024-02-06",
+            "Sales": "172",
+            "Customer": "C2",
+            "Order": "O37"
+        },
+        {
+            "Date": "2024-02-07",
+            "Sales": "174",
+            "Customer": "C3",
+            "Order": "O38"
+        },
+        {
+            "Date": "2024-02-08",
+            "Sales": "176",
+            "Customer": "C4",
+            "Order": "O39"
+        },
+        {
+            "Date": "2024-02-09",
+            "Sales": "178",
+            "Customer": "C5",
+            "Order": "O40"
+        },
+        {
+            "Date": "2024-02-10",
+            "Sales": "180",
+            "Customer": "C1",
+            "Order": "O41"
+        },
+        {
+            "Date": "2024-02-11",
+            "Sales": "182",
+            "Customer": "C2",
+            "Order": "O42"
+        },
+        {
+            "Date": "2024-02-12",
+            "Sales": "184",
+            "Customer": "C3",
+            "Order": "O43"
+        },
+        {
+            "Date": "2024-02-13",
+            "Sales": "186",
+            "Customer": "C4",
+            "Order": "O44"
+        },
+        {
+            "Date": "2024-02-14",
+            "Sales": "188",
+            "Customer": "C5",
+            "Order": "O45"
+        },
+        {
+            "Date": "2024-02-15",
+            "Sales": "190",
+            "Customer": "C1",
+            "Order": "O46"
+        },
+        {
+            "Date": "2024-02-16",
+            "Sales": "192",
+            "Customer": "C2",
+            "Order": "O47"
+        },
+        {
+            "Date": "2024-02-17",
+            "Sales": "194",
+            "Customer": "C3",
+            "Order": "O48"
+        },
+        {
+            "Date": "2024-02-18",
+            "Sales": "196",
+            "Customer": "C4",
+            "Order": "O49"
+        },
+        {
+            "Date": "2024-02-19",
+            "Sales": "198",
+            "Customer": "C5",
+            "Order": "O50"
+        },
+        {
+            "Date": "2024-02-20",
+            "Sales": "200",
+            "Customer": "C1",
+            "Order": "O51"
+        },
+        {
+            "Date": "2024-02-21",
+            "Sales": "202",
+            "Customer": "C2",
+            "Order": "O52"
+        },
+        {
+            "Date": "2024-02-22",
+            "Sales": "204",
+            "Customer": "C3",
+            "Order": "O53"
+        },
+        {
+            "Date": "2024-02-23",
+            "Sales": "206",
+            "Customer": "C4",
+            "Order": "O54"
+        },
+        {
+            "Date": "2024-02-24",
+            "Sales": "208",
+            "Customer": "C5",
+            "Order": "O55"
+        },
+        {
+            "Date": "2024-02-25",
+            "Sales": "210",
+            "Customer": "C1",
+            "Order": "O56"
+        },
+        {
+            "Date": "2024-02-26",
+            "Sales": "212",
+            "Customer": "C2",
+            "Order": "O57"
+        },
+        {
+            "Date": "2024-02-27",
+            "Sales": "214",
+            "Customer": "C3",
+            "Order": "O58"
+        },
+        {
+            "Date": "2024-02-28",
+            "Sales": "216",
+            "Customer": "C4",
+            "Order": "O59"
+        },
+        {
+            "Date": "2024-02-29",
+            "Sales": "218",
+            "Customer": "C5",
+            "Order": "O60"
+        },
+        {
+            "Date": "2024-03-01",
+            "Sales": "220",
+            "Customer": "C1",
+            "Order": "O61"
+        },
+        {
+            "Date": "2024-03-02",
+            "Sales": "222",
+            "Customer": "C2",
+            "Order": "O62"
+        },
+        {
+            "Date": "2024-03-03",
+            "Sales": "224",
+            "Customer": "C3",
+            "Order": "O63"
+        },
+        {
+            "Date": "2024-03-04",
+            "Sales": "226",
+            "Customer": "C4",
+            "Order": "O64"
+        },
+        {
+            "Date": "2024-03-05",
+            "Sales": "228",
+            "Customer": "C5",
+            "Order": "O65"
+        },
+        {
+            "Date": "2024-03-06",
+            "Sales": "230",
+            "Customer": "C1",
+            "Order": "O66"
+        },
+        {
+            "Date": "2024-03-07",
+            "Sales": "232",
+            "Customer": "C2",
+            "Order": "O67"
+        },
+        {
+            "Date": "2024-03-08",
+            "Sales": "234",
+            "Customer": "C3",
+            "Order": "O68"
+        },
+        {
+            "Date": "2024-03-09",
+            "Sales": "236",
+            "Customer": "C4",
+            "Order": "O69"
+        },
+        {
+            "Date": "2024-03-10",
+            "Sales": "238",
+            "Customer": "C5",
+            "Order": "O70"
+        }
+    ],
+    "mapping": {
+        "date": "Date",
+        "amount": "Sales",
+        "customerId": "Customer",
+        "orderId": "Order"
+    },
+    "formats": {
+        "date": "YMD_DASH",
+        "amount": "dot"
+    },
+    "sessionKey": "b81a7157-4452-46ee-9cce-e068fb76a617",
+    "filename": "sales.csv",
+    "name": "Winter sales"
+}

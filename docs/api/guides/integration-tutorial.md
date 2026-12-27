@@ -453,12 +453,29 @@ Additional HTTP 200 examples in Swagger UI:
 | `200`  | Request processed successfully                  |
 | `400`  | Invalid request data or parameters              |
 | `401`  | Missing, invalid, or expired JWT                |
+| `404`  | Saved analysis is missing or belongs to another user |
+| `409`  | Session key already used with different dataset inputs |
 | `413`  | JSON body, row count, or column count exceeds its limit |
 | `415`  | Unsupported JSON charset or content encoding |
-| `422`  | Forecasting or segmentation cannot run with the supplied data or selected K |
+| `422`  | Unusable forecast or segmentation input, or invalid results during persistence |
 | `500`  | Unexpected server error                         |
 
 All analytical endpoints require JWT Bearer authentication. The API returns results without storing the uploaded CSV data.
+
+### 8.6. Save and Restore an Analysis
+
+Use the local server and authorize Swagger UI with your JWT. The examples share one dataset with 70 daily sales and five customers.
+
+1. Open `POST /api/analyses/eda` and paste the [session request](../examples/history/eda-request.json). Generate a fresh UUID for `sessionKey` when starting a new analysis. Execute and copy `analysisId` from the [HTTP 200 response](../examples/history/eda-response.json).
+2. Send the same JSON to `POST /api/analyses/forecast` and `POST /api/analyses/segmentation`. The same user and key associate all three results with one analysis. Each repeat replaces only that operation's result.
+3. Execute `GET /api/analyses/history`. The [list](../examples/history/list-response.json) shows `availableResults` and dataset metadata, newest first by creation time, then descending ID. A user with no saved analyses receives [an empty list](../examples/history/empty-response.json) with HTTP 200.
+4. Execute `GET /api/analyses/history/{analysisId}` with the returned ID. The [restored analysis](../examples/history/details-response.json) contains `analysis` metadata and `results`. Each missing result is `null`. An unknown UUID or another user's ID returns [HTTP 404](../examples/history/not-found-response.json).
+
+The optional `filename` and `name` must be nonblank strings of at most 255 characters when supplied. Only `filename` also accepts `null`. At creation, the name defaults to the filename, then `Untitled analysis`. Invalid metadata or a malformed session key returns HTTP 400. Without a key, calculations return no `analysisId` and create no history. Validation checks these fields but never saves results.
+
+To reproduce [HTTP 409](../examples/history/conflict-response.json), change one sales amount in the EDA request and reuse the saved key. The server compares a fingerprint of `rows`, `columns`, `mapping`, and `formats`. Use a new key for different inputs.
+
+Each restored block contains its analytical object and `metrics`. The direct response's top-level `dataQuality` is omitted. Forecast and segmentation retain nested quality reports. The saved segmentation report omits `customerCount`. EDA monetary KPIs are numbers on retrieval. Older EDA entries can have empty series and null comparisons, concentration, correlations or timings. Segmentation restores pseudonyms such as `Customer 1`. Automatic `evaluation` contains only `evaluations` (no `recommendedK` or `recommendation`), while manual `evaluation` is `null`.
 
 ## 9. Rate Limiting
 
@@ -485,7 +502,7 @@ Clients should respect the `Retry-After` response header when provided and avoid
 
 This workflow demonstrates how to authenticate a user and access a protected API resource.
 
-The same JWT authentication mechanism is used to protect the implemented analytical endpoints: dataset validation, EDA, sales forecasting, and customer segmentation. Analysis history remains planned.
+The same JWT authentication mechanism is used to protect the implemented analytical endpoints: dataset validation, EDA, sales forecasting, customer segmentation, and history retrieval.
 
 ## 11. Further Documentation
 

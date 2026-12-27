@@ -6,8 +6,12 @@ The project follows the versioning strategy described in [API Versioning Strateg
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-12-27
+
 ### Added
 
+- Added authenticated `GET /api/analyses/history` and `GET /api/analyses/history/{analysisId}`.
+- Added optional `sessionKey`, `filename` and `name` for server-side EDA, forecasting and segmentation. Successful saves return `analysisId`. A conflicting dataset returns HTTP 409.
 - Added `dailySales`, `dailySalesByCategory`, `monthlySalesByCategory`, `salesPerformanceHeatmap`, and `revenueConcentration` to EDA results.
 - Added preliminary `salesForecasting` and `customerSegmentation` checks to `analysisEligibility`.
 
@@ -16,12 +20,6 @@ The project follows the versioning strategy described in [API Versioning Strateg
 - Synchronized six successful analytical response examples with the updated `analytics-core` results.
 - Clarified data preparation, chart availability, forecast evaluation, SHAP explanations, and RFM clustering diagnostics.
 - Corrected email normalization guidance and clarified HTTP error responses.
-
-### Planned
-
-- Analysis history endpoints.
-
-Planned functionality is not part of the currently implemented API contract.
 
 ## [1.1.1] — 2026-12-09
 
