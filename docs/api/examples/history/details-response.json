@@ -1,0 +1,1472 @@
+{
+    "analysis": {
+        "id": "2e65a176-530f-4529-931e-ea3650c147b7",
+        "name": "Winter sales",
+        "filename": "sales.csv",
+        "createdAt": "2026-12-20T10:00:00.000Z",
+        "updatedAt": "2026-12-20T10:00:00.000Z",
+        "resultVersion": 1,
+        "dataset": {
+            "totalRows": 70,
+            "totalColumns": 4,
+            "minDate": "2024-01-01",
+            "maxDate": "2024-03-10"
+        }
+    },
+    "results": {
+        "eda": {
+            "eda": {
+                "totalRevenue": 11830,
+                "numberOfOrders": 70,
+                "uniqueCustomers": 5,
+                "averageOrderValue": 169,
+                "dailySales": [
+                    {
+                        "date": "2024-01-01",
+                        "revenue": 100
+                    },
+                    {
+                        "date": "2024-01-02",
+                        "revenue": 102
+                    },
+                    {
+                        "date": "2024-01-03",
+                        "revenue": 104
+                    },
+                    {
+                        "date": "2024-01-04",
+                        "revenue": 106
+                    },
+                    {
+                        "date": "2024-01-05",
+                        "revenue": 108
+                    },
+                    {
+                        "date": "2024-01-06",
+                        "revenue": 110
+                    },
+                    {
+                        "date": "2024-01-07",
+                        "revenue": 112
+                    },
+                    {
+                        "date": "2024-01-08",
+                        "revenue": 114
+                    },
+                    {
+                        "date": "2024-01-09",
+                        "revenue": 116
+                    },
+                    {
+                        "date": "2024-01-10",
+                        "revenue": 118
+                    },
+                    {
+                        "date": "2024-01-11",
+                        "revenue": 120
+                    },
+                    {
+                        "date": "2024-01-12",
+                        "revenue": 122
+                    },
+                    {
+                        "date": "2024-01-13",
+                        "revenue": 124
+                    },
+                    {
+                        "date": "2024-01-14",
+                        "revenue": 126
+                    },
+                    {
+                        "date": "2024-01-15",
+                        "revenue": 128
+                    },
+                    {
+                        "date": "2024-01-16",
+                        "revenue": 130
+                    },
+                    {
+                        "date": "2024-01-17",
+                        "revenue": 132
+                    },
+                    {
+                        "date": "2024-01-18",
+                        "revenue": 134
+                    },
+                    {
+                        "date": "2024-01-19",
+                        "revenue": 136
+                    },
+                    {
+                        "date": "2024-01-20",
+                        "revenue": 138
+                    },
+                    {
+                        "date": "2024-01-21",
+                        "revenue": 140
+                    },
+                    {
+                        "date": "2024-01-22",
+                        "revenue": 142
+                    },
+                    {
+                        "date": "2024-01-23",
+                        "revenue": 144
+                    },
+                    {
+                        "date": "2024-01-24",
+                        "revenue": 146
+                    },
+                    {
+                        "date": "2024-01-25",
+                        "revenue": 148
+                    },
+                    {
+                        "date": "2024-01-26",
+                        "revenue": 150
+                    },
+                    {
+                        "date": "2024-01-27",
+                        "revenue": 152
+                    },
+                    {
+                        "date": "2024-01-28",
+                        "revenue": 154
+                    },
+                    {
+                        "date": "2024-01-29",
+                        "revenue": 156
+                    },
+                    {
+                        "date": "2024-01-30",
+                        "revenue": 158
+                    },
+                    {
+                        "date": "2024-01-31",
+                        "revenue": 160
+                    },
+                    {
+                        "date": "2024-02-01",
+                        "revenue": 162
+                    },
+                    {
+                        "date": "2024-02-02",
+                        "revenue": 164
+                    },
+                    {
+                        "date": "2024-02-03",
+                        "revenue": 166
+                    },
+                    {
+                        "date": "2024-02-04",
+                        "revenue": 168
+                    },
+                    {
+                        "date": "2024-02-05",
+                        "revenue": 170
+                    },
+                    {
+                        "date": "2024-02-06",
+                        "revenue": 172
+                    },
+                    {
+                        "date": "2024-02-07",
+                        "revenue": 174
+                    },
+                    {
+                        "date": "2024-02-08",
+                        "revenue": 176
+                    },
+                    {
+                        "date": "2024-02-09",
+                        "revenue": 178
+                    },
+                    {
+                        "date": "2024-02-10",
+                        "revenue": 180
+                    },
+                    {
+                        "date": "2024-02-11",
+                        "revenue": 182
+                    },
+                    {
+                        "date": "2024-02-12",
+                        "revenue": 184
+                    },
+                    {
+                        "date": "2024-02-13",
+                        "revenue": 186
+                    },
+                    {
+                        "date": "2024-02-14",
+                        "revenue": 188
+                    },
+                    {
+                        "date": "2024-02-15",
+                        "revenue": 190
+                    },
+                    {
+                        "date": "2024-02-16",
+                        "revenue": 192
+                    },
+                    {
+                        "date": "2024-02-17",
+                        "revenue": 194
+                    },
+                    {
+                        "date": "2024-02-18",
+                        "revenue": 196
+                    },
+                    {
+                        "date": "2024-02-19",
+                        "revenue": 198
+                    },
+                    {
+                        "date": "2024-02-20",
+                        "revenue": 200
+                    },
+                    {
+                        "date": "2024-02-21",
+                        "revenue": 202
+                    },
+                    {
+                        "date": "2024-02-22",
+                        "revenue": 204
+                    },
+                    {
+                        "date": "2024-02-23",
+                        "revenue": 206
+                    },
+                    {
+                        "date": "2024-02-24",
+                        "revenue": 208
+                    },
+                    {
+                        "date": "2024-02-25",
+                        "revenue": 210
+                    },
+                    {
+                        "date": "2024-02-26",
+                        "revenue": 212
+                    },
+                    {
+                        "date": "2024-02-27",
+                        "revenue": 214
+                    },
+                    {
+                        "date": "2024-02-28",
+                        "revenue": 216
+                    },
+                    {
+                        "date": "2024-02-29",
+                        "revenue": 218
+                    },
+                    {
+                        "date": "2024-03-01",
+                        "revenue": 220
+                    },
+                    {
+                        "date": "2024-03-02",
+                        "revenue": 222
+                    },
+                    {
+                        "date": "2024-03-03",
+                        "revenue": 224
+                    },
+                    {
+                        "date": "2024-03-04",
+                        "revenue": 226
+                    },
+                    {
+                        "date": "2024-03-05",
+                        "revenue": 228
+                    },
+                    {
+                        "date": "2024-03-06",
+                        "revenue": 230
+                    },
+                    {
+                        "date": "2024-03-07",
+                        "revenue": 232
+                    },
+                    {
+                        "date": "2024-03-08",
+                        "revenue": 234
+                    },
+                    {
+                        "date": "2024-03-09",
+                        "revenue": 236
+                    },
+                    {
+                        "date": "2024-03-10",
+                        "revenue": 238
+                    }
+                ],
+                "salesByCategory": [],
+                "salesDistribution": [
+                    {
+                        "range": "100–127.6",
+                        "axisLabel": "127.6",
+                        "min": 100,
+                        "max": 127.6,
+                        "count": 14
+                    },
+                    {
+                        "range": "127.6–155.2",
+                        "axisLabel": "155.2",
+                        "min": 127.6,
+                        "max": 155.2,
+                        "count": 14
+                    },
+                    {
+                        "range": "155.2–182.8",
+                        "axisLabel": "182.8",
+                        "min": 155.2,
+                        "max": 182.8,
+                        "count": 14
+                    },
+                    {
+                        "range": "182.8–210.4",
+                        "axisLabel": "210.4",
+                        "min": 182.8,
+                        "max": 210.4,
+                        "count": 14
+                    },
+                    {
+                        "range": "210.4–238",
+                        "axisLabel": "238",
+                        "min": 210.4,
+                        "max": 238,
+                        "count": 14
+                    }
+                ],
+                "monthlySales": [
+                    {
+                        "month": "2024-01",
+                        "revenue": 4030
+                    },
+                    {
+                        "month": "2024-02",
+                        "revenue": 5510
+                    },
+                    {
+                        "month": "2024-03",
+                        "revenue": 2290
+                    }
+                ],
+                "dailySalesByCategory": [],
+                "monthlySalesByCategory": [],
+                "salesPerformanceHeatmap": [
+                    {
+                        "year": 2024,
+                        "month": 1,
+                        "weekdayIndex": 0,
+                        "totalRevenue": 640,
+                        "averageRevenue": 128,
+                        "daysCount": 5
+                    },
+                    {
+                        "year": 2024,
+                        "month": 1,
+                        "weekdayIndex": 1,
+                        "totalRevenue": 650,
+                        "averageRevenue": 130,
+                        "daysCount": 5
+                    },
+                    {
+                        "year": 2024,
+                        "month": 1,
+                        "weekdayIndex": 2,
+                        "totalRevenue": 660,
+                        "averageRevenue": 132,
+                        "daysCount": 5
+                    },
+                    {
+                        "year": 2024,
+                        "month": 1,
+                        "weekdayIndex": 3,
+                        "totalRevenue": 508,
+                        "averageRevenue": 127,
+                        "daysCount": 4
+                    },
+                    {
+                        "year": 2024,
+                        "month": 1,
+                        "weekdayIndex": 4,
+                        "totalRevenue": 516,
+                        "averageRevenue": 129,
+                        "daysCount": 4
+                    },
+                    {
+                        "year": 2024,
+                        "month": 1,
+                        "weekdayIndex": 5,
+                        "totalRevenue": 524,
+                        "averageRevenue": 131,
+                        "daysCount": 4
+                    },
+                    {
+                        "year": 2024,
+                        "month": 1,
+                        "weekdayIndex": 6,
+                        "totalRevenue": 532,
+                        "averageRevenue": 133,
+                        "daysCount": 4
+                    },
+                    {
+                        "year": 2024,
+                        "month": 2,
+                        "weekdayIndex": 0,
+                        "totalRevenue": 764,
+                        "averageRevenue": 191,
+                        "daysCount": 4
+                    },
+                    {
+                        "year": 2024,
+                        "month": 2,
+                        "weekdayIndex": 1,
+                        "totalRevenue": 772,
+                        "averageRevenue": 193,
+                        "daysCount": 4
+                    },
+                    {
+                        "year": 2024,
+                        "month": 2,
+                        "weekdayIndex": 2,
+                        "totalRevenue": 780,
+                        "averageRevenue": 195,
+                        "daysCount": 4
+                    },
+                    {
+                        "year": 2024,
+                        "month": 2,
+                        "weekdayIndex": 3,
+                        "totalRevenue": 950,
+                        "averageRevenue": 190,
+                        "daysCount": 5
+                    },
+                    {
+                        "year": 2024,
+                        "month": 2,
+                        "weekdayIndex": 4,
+                        "totalRevenue": 740,
+                        "averageRevenue": 185,
+                        "daysCount": 4
+                    },
+                    {
+                        "year": 2024,
+                        "month": 2,
+                        "weekdayIndex": 5,
+                        "totalRevenue": 748,
+                        "averageRevenue": 187,
+                        "daysCount": 4
+                    },
+                    {
+                        "year": 2024,
+                        "month": 2,
+                        "weekdayIndex": 6,
+                        "totalRevenue": 756,
+                        "averageRevenue": 189,
+                        "daysCount": 4
+                    },
+                    {
+                        "year": 2024,
+                        "month": 3,
+                        "weekdayIndex": 0,
+                        "totalRevenue": 226,
+                        "averageRevenue": 226,
+                        "daysCount": 1
+                    },
+                    {
+                        "year": 2024,
+                        "month": 3,
+                        "weekdayIndex": 1,
+                        "totalRevenue": 228,
+                        "averageRevenue": 228,
+                        "daysCount": 1
+                    },
+                    {
+                        "year": 2024,
+                        "month": 3,
+                        "weekdayIndex": 2,
+                        "totalRevenue": 230,
+                        "averageRevenue": 230,
+                        "daysCount": 1
+                    },
+                    {
+                        "year": 2024,
+                        "month": 3,
+                        "weekdayIndex": 3,
+                        "totalRevenue": 232,
+                        "averageRevenue": 232,
+                        "daysCount": 1
+                    },
+                    {
+                        "year": 2024,
+                        "month": 3,
+                        "weekdayIndex": 4,
+                        "totalRevenue": 454,
+                        "averageRevenue": 227,
+                        "daysCount": 2
+                    },
+                    {
+                        "year": 2024,
+                        "month": 3,
+                        "weekdayIndex": 5,
+                        "totalRevenue": 458,
+                        "averageRevenue": 229,
+                        "daysCount": 2
+                    },
+                    {
+                        "year": 2024,
+                        "month": 3,
+                        "weekdayIndex": 6,
+                        "totalRevenue": 462,
+                        "averageRevenue": 231,
+                        "daysCount": 2
+                    }
+                ],
+                "monthlyChanges": {
+                    "currentMonth": "2024-03",
+                    "previousMonth": "2024-02",
+                    "changes": {
+                        "totalSales": "-58.4%",
+                        "orders": "-65.5%",
+                        "customers": "0.0%",
+                        "averageOrderValue": "+20.5%"
+                    }
+                },
+                "revenueConcentration": {
+                    "status": "available",
+                    "reason": null,
+                    "customerCount": 5,
+                    "top20Count": 1,
+                    "remainingCount": 4,
+                    "top20Revenue": 2422,
+                    "remainingRevenue": 9408,
+                    "totalRevenue": 11830,
+                    "top20RevenuePercent": 20.473372781065088,
+                    "remainingRevenuePercent": 79.5266272189349,
+                    "customersFor80Percent": 4
+                },
+                "correlationAnalysis": {
+                    "status": "unavailable",
+                    "reason": "insufficient_numeric_columns",
+                    "columns": [
+                        "Sales"
+                    ],
+                    "matrix": [],
+                    "stats": {}
+                }
+            },
+            "metrics": {
+                "preparationMs": 39.15100000000001,
+                "edaMs": 26.35809999999998,
+                "totalMs": 65.61070000000001
+            }
+        },
+        "forecast": {
+            "forecast": {
+                "dataQuality": {
+                    "totalDays": 70,
+                    "observedDays": 70,
+                    "missingDays": 0,
+                    "missingPercentage": 0
+                },
+                "split": {
+                    "trainDays": 49,
+                    "validationDays": 10,
+                    "testDays": 11
+                },
+                "evaluation": {
+                    "validation": {
+                        "startDate": "2024-02-19",
+                        "endDate": "2024-02-28",
+                        "horizon": 7,
+                        "totalDays": 10,
+                        "evaluatedDays": 10,
+                        "coverage": 1,
+                        "windows": [
+                            {
+                                "originDate": "2024-02-18",
+                                "horizon": 7,
+                                "regression": {
+                                    "predictions": [
+                                        {
+                                            "date": "2024-02-19",
+                                            "predictedRevenue": 198.00000000000006
+                                        },
+                                        {
+                                            "date": "2024-02-20",
+                                            "predictedRevenue": 200.00000000000009
+                                        },
+                                        {
+                                            "date": "2024-02-21",
+                                            "predictedRevenue": 202.0000000000001
+                                        },
+                                        {
+                                            "date": "2024-02-22",
+                                            "predictedRevenue": 204.00000000000009
+                                        },
+                                        {
+                                            "date": "2024-02-23",
+                                            "predictedRevenue": 206.00000000000006
+                                        },
+                                        {
+                                            "date": "2024-02-24",
+                                            "predictedRevenue": 208.00000000000006
+                                        },
+                                        {
+                                            "date": "2024-02-25",
+                                            "predictedRevenue": 210.00000000000006
+                                        }
+                                    ],
+                                    "metrics": {
+                                        "mae": 7.308439567818174e-14,
+                                        "rmse": 7.596021359643839e-14,
+                                        "evaluatedCount": 7
+                                    }
+                                },
+                                "naive": {
+                                    "predictions": [
+                                        {
+                                            "date": "2024-02-19",
+                                            "predictedRevenue": 196
+                                        },
+                                        {
+                                            "date": "2024-02-20",
+                                            "predictedRevenue": 196
+                                        },
+                                        {
+                                            "date": "2024-02-21",
+                                            "predictedRevenue": 196
+                                        },
+                                        {
+                                            "date": "2024-02-22",
+                                            "predictedRevenue": 196
+                                        },
+                                        {
+                                            "date": "2024-02-23",
+                                            "predictedRevenue": 196
+                                        },
+                                        {
+                                            "date": "2024-02-24",
+                                            "predictedRevenue": 196
+                                        },
+                                        {
+                                            "date": "2024-02-25",
+                                            "predictedRevenue": 196
+                                        }
+                                    ],
+                                    "metrics": {
+                                        "mae": 8,
+                                        "rmse": 8.94427190999916,
+                                        "evaluatedCount": 7
+                                    }
+                                },
+                                "coverage": 1
+                            },
+                            {
+                                "originDate": "2024-02-25",
+                                "horizon": 3,
+                                "regression": {
+                                    "predictions": [
+                                        {
+                                            "date": "2024-02-26",
+                                            "predictedRevenue": 212.00000000000003
+                                        },
+                                        {
+                                            "date": "2024-02-27",
+                                            "predictedRevenue": 214.00000000000014
+                                        },
+                                        {
+                                            "date": "2024-02-28",
+                                            "predictedRevenue": 216.00000000000009
+                                        }
+                                    ],
+                                    "metrics": {
+                                        "mae": 8.526512829121202e-14,
+                                        "rmse": 9.707861907258649e-14,
+                                        "evaluatedCount": 3
+                                    }
+                                },
+                                "naive": {
+                                    "predictions": [
+                                        {
+                                            "date": "2024-02-26",
+                                            "predictedRevenue": 210
+                                        },
+                                        {
+                                            "date": "2024-02-27",
+                                            "predictedRevenue": 210
+                                        },
+                                        {
+                                            "date": "2024-02-28",
+                                            "predictedRevenue": 210
+                                        }
+                                    ],
+                                    "metrics": {
+                                        "mae": 4,
+                                        "rmse": 4.320493798938574,
+                                        "evaluatedCount": 3
+                                    }
+                                },
+                                "coverage": 1
+                            }
+                        ],
+                        "regression": {
+                            "metrics": {
+                                "mae": 7.673861546209083e-14,
+                                "rmse": 8.28628102289784e-14,
+                                "evaluatedCount": 10
+                            }
+                        },
+                        "naive": {
+                            "metrics": {
+                                "mae": 6.8,
+                                "rmse": 7.848566748139434,
+                                "evaluatedCount": 10
+                            }
+                        }
+                    },
+                    "test": {
+                        "startDate": "2024-02-29",
+                        "endDate": "2024-03-10",
+                        "horizon": 7,
+                        "totalDays": 11,
+                        "evaluatedDays": 11,
+                        "coverage": 1,
+                        "windows": [
+                            {
+                                "originDate": "2024-02-28",
+                                "horizon": 7,
+                                "regression": {
+                                    "predictions": [
+                                        {
+                                            "date": "2024-02-29",
+                                            "predictedRevenue": 218.00000000000006
+                                        },
+                                        {
+                                            "date": "2024-03-01",
+                                            "predictedRevenue": 220.00000000000003
+                                        },
+                                        {
+                                            "date": "2024-03-02",
+                                            "predictedRevenue": 222.00000000000006
+                                        },
+                                        {
+                                            "date": "2024-03-03",
+                                            "predictedRevenue": 224.00000000000003
+                                        },
+                                        {
+                                            "date": "2024-03-04",
+                                            "predictedRevenue": 226
+                                        },
+                                        {
+                                            "date": "2024-03-05",
+                                            "predictedRevenue": 228.00000000000006
+                                        },
+                                        {
+                                            "date": "2024-03-06",
+                                            "predictedRevenue": 230.00000000000009
+                                        }
+                                    ],
+                                    "metrics": {
+                                        "mae": 4.4662686247777725e-14,
+                                        "rmse": 5.1518723419972375e-14,
+                                        "evaluatedCount": 7
+                                    }
+                                },
+                                "naive": {
+                                    "predictions": [
+                                        {
+                                            "date": "2024-02-29",
+                                            "predictedRevenue": 216
+                                        },
+                                        {
+                                            "date": "2024-03-01",
+                                            "predictedRevenue": 216
+                                        },
+                                        {
+                                            "date": "2024-03-02",
+                                            "predictedRevenue": 216
+                                        },
+                                        {
+                                            "date": "2024-03-03",
+                                            "predictedRevenue": 216
+                                        },
+                                        {
+                                            "date": "2024-03-04",
+                                            "predictedRevenue": 216
+                                        },
+                                        {
+                                            "date": "2024-03-05",
+                                            "predictedRevenue": 216
+                                        },
+                                        {
+                                            "date": "2024-03-06",
+                                            "predictedRevenue": 216
+                                        }
+                                    ],
+                                    "metrics": {
+                                        "mae": 8,
+                                        "rmse": 8.94427190999916,
+                                        "evaluatedCount": 7
+                                    }
+                                },
+                                "coverage": 1
+                            },
+                            {
+                                "originDate": "2024-03-06",
+                                "horizon": 4,
+                                "regression": {
+                                    "predictions": [
+                                        {
+                                            "date": "2024-03-07",
+                                            "predictedRevenue": 232.0000000000001
+                                        },
+                                        {
+                                            "date": "2024-03-08",
+                                            "predictedRevenue": 234.00000000000006
+                                        },
+                                        {
+                                            "date": "2024-03-09",
+                                            "predictedRevenue": 236.00000000000009
+                                        },
+                                        {
+                                            "date": "2024-03-10",
+                                            "predictedRevenue": 238.0000000000001
+                                        }
+                                    ],
+                                    "metrics": {
+                                        "mae": 9.237055564881302e-14,
+                                        "rmse": 9.532931148469529e-14,
+                                        "evaluatedCount": 4
+                                    }
+                                },
+                                "naive": {
+                                    "predictions": [
+                                        {
+                                            "date": "2024-03-07",
+                                            "predictedRevenue": 230
+                                        },
+                                        {
+                                            "date": "2024-03-08",
+                                            "predictedRevenue": 230
+                                        },
+                                        {
+                                            "date": "2024-03-09",
+                                            "predictedRevenue": 230
+                                        },
+                                        {
+                                            "date": "2024-03-10",
+                                            "predictedRevenue": 230
+                                        }
+                                    ],
+                                    "metrics": {
+                                        "mae": 5,
+                                        "rmse": 5.477225575051661,
+                                        "evaluatedCount": 4
+                                    }
+                                },
+                                "coverage": 1
+                            }
+                        ],
+                        "regression": {
+                            "metrics": {
+                                "rmse": 7.066564200022879e-14,
+                                "evaluatedCount": 11,
+                                "mae": 6.201100239360874e-14
+                            }
+                        },
+                        "naive": {
+                            "metrics": {
+                                "rmse": 7.8624539310689645,
+                                "evaluatedCount": 11,
+                                "mae": 6.909090909090909
+                            }
+                        }
+                    }
+                },
+                "finalForecast": {
+                    "horizon": 7,
+                    "model": {
+                        "intercept": 99.99999999999982,
+                        "coefficients": [
+                            2.0000000000000004,
+                            4.8128168117500536e-14,
+                            6.306066779870889e-14,
+                            3.985700658404312e-14,
+                            4.1744385725905886e-14,
+                            1.509903313490213e-14,
+                            2.1316282072803006e-14
+                        ],
+                        "featureCount": 7,
+                        "method": "OLS-SVD"
+                    },
+                    "regression": [
+                        {
+                            "date": "2024-03-11",
+                            "predictedRevenue": 239.99999999999983
+                        },
+                        {
+                            "date": "2024-03-12",
+                            "predictedRevenue": 241.9999999999999
+                        },
+                        {
+                            "date": "2024-03-13",
+                            "predictedRevenue": 243.9999999999999
+                        },
+                        {
+                            "date": "2024-03-14",
+                            "predictedRevenue": 245.99999999999986
+                        },
+                        {
+                            "date": "2024-03-15",
+                            "predictedRevenue": 247.99999999999986
+                        },
+                        {
+                            "date": "2024-03-16",
+                            "predictedRevenue": 249.99999999999986
+                        },
+                        {
+                            "date": "2024-03-17",
+                            "predictedRevenue": 251.99999999999986
+                        }
+                    ],
+                    "naive": [
+                        {
+                            "date": "2024-03-11",
+                            "predictedRevenue": 238
+                        },
+                        {
+                            "date": "2024-03-12",
+                            "predictedRevenue": 238
+                        },
+                        {
+                            "date": "2024-03-13",
+                            "predictedRevenue": 238
+                        },
+                        {
+                            "date": "2024-03-14",
+                            "predictedRevenue": 238
+                        },
+                        {
+                            "date": "2024-03-15",
+                            "predictedRevenue": 238
+                        },
+                        {
+                            "date": "2024-03-16",
+                            "predictedRevenue": 238
+                        },
+                        {
+                            "date": "2024-03-17",
+                            "predictedRevenue": 238
+                        }
+                    ],
+                    "explainability": {
+                        "method": "interventional-linear-shap",
+                        "backgroundSource": "final_ols_training_features",
+                        "forecasts": [
+                            {
+                                "date": "2024-03-11",
+                                "method": "interventional-linear-shap",
+                                "featureNames": [
+                                    "elapsed_calendar_days",
+                                    "tuesday",
+                                    "wednesday",
+                                    "thursday",
+                                    "friday",
+                                    "saturday",
+                                    "sunday"
+                                ],
+                                "baseValue": 168.99999999999983,
+                                "prediction": 239.99999999999983,
+                                "backgroundSize": 70,
+                                "backgroundMeans": [
+                                    34.5,
+                                    0.14285714285714296,
+                                    0.14285714285714293,
+                                    0.14285714285714293,
+                                    0.14285714285714293,
+                                    0.14285714285714293,
+                                    0.1428571428571429
+                                ],
+                                "contributions": [
+                                    71.00000000000001,
+                                    -6.875452588214367e-15,
+                                    -9.008666828386989e-15,
+                                    -5.6938580834347344e-15,
+                                    -5.9634836751294155e-15,
+                                    -2.157004733557448e-15,
+                                    -3.0451831532575732e-15
+                                ]
+                            },
+                            {
+                                "date": "2024-03-12",
+                                "method": "interventional-linear-shap",
+                                "featureNames": [
+                                    "elapsed_calendar_days",
+                                    "tuesday",
+                                    "wednesday",
+                                    "thursday",
+                                    "friday",
+                                    "saturday",
+                                    "sunday"
+                                ],
+                                "baseValue": 168.99999999999983,
+                                "prediction": 241.9999999999999,
+                                "backgroundSize": 70,
+                                "backgroundMeans": [
+                                    34.5,
+                                    0.14285714285714296,
+                                    0.14285714285714293,
+                                    0.14285714285714293,
+                                    0.14285714285714293,
+                                    0.14285714285714293,
+                                    0.1428571428571429
+                                ],
+                                "contributions": [
+                                    73.00000000000001,
+                                    4.1252715529286166e-14,
+                                    -9.008666828386989e-15,
+                                    -5.6938580834347344e-15,
+                                    -5.9634836751294155e-15,
+                                    -2.157004733557448e-15,
+                                    -3.0451831532575732e-15
+                                ]
+                            },
+                            {
+                                "date": "2024-03-13",
+                                "method": "interventional-linear-shap",
+                                "featureNames": [
+                                    "elapsed_calendar_days",
+                                    "tuesday",
+                                    "wednesday",
+                                    "thursday",
+                                    "friday",
+                                    "saturday",
+                                    "sunday"
+                                ],
+                                "baseValue": 168.99999999999983,
+                                "prediction": 243.9999999999999,
+                                "backgroundSize": 70,
+                                "backgroundMeans": [
+                                    34.5,
+                                    0.14285714285714296,
+                                    0.14285714285714293,
+                                    0.14285714285714293,
+                                    0.14285714285714293,
+                                    0.14285714285714293,
+                                    0.1428571428571429
+                                ],
+                                "contributions": [
+                                    75.00000000000001,
+                                    -6.875452588214367e-15,
+                                    5.4052000970321904e-14,
+                                    -5.6938580834347344e-15,
+                                    -5.9634836751294155e-15,
+                                    -2.157004733557448e-15,
+                                    -3.0451831532575732e-15
+                                ]
+                            },
+                            {
+                                "date": "2024-03-14",
+                                "method": "interventional-linear-shap",
+                                "featureNames": [
+                                    "elapsed_calendar_days",
+                                    "tuesday",
+                                    "wednesday",
+                                    "thursday",
+                                    "friday",
+                                    "saturday",
+                                    "sunday"
+                                ],
+                                "baseValue": 168.99999999999983,
+                                "prediction": 245.99999999999986,
+                                "backgroundSize": 70,
+                                "backgroundMeans": [
+                                    34.5,
+                                    0.14285714285714296,
+                                    0.14285714285714293,
+                                    0.14285714285714293,
+                                    0.14285714285714293,
+                                    0.14285714285714293,
+                                    0.1428571428571429
+                                ],
+                                "contributions": [
+                                    77.00000000000001,
+                                    -6.875452588214367e-15,
+                                    -9.008666828386989e-15,
+                                    3.416314850060839e-14,
+                                    -5.9634836751294155e-15,
+                                    -2.157004733557448e-15,
+                                    -3.0451831532575732e-15
+                                ]
+                            },
+                            {
+                                "date": "2024-03-15",
+                                "method": "interventional-linear-shap",
+                                "featureNames": [
+                                    "elapsed_calendar_days",
+                                    "tuesday",
+                                    "wednesday",
+                                    "thursday",
+                                    "friday",
+                                    "saturday",
+                                    "sunday"
+                                ],
+                                "baseValue": 168.99999999999983,
+                                "prediction": 247.99999999999986,
+                                "backgroundSize": 70,
+                                "backgroundMeans": [
+                                    34.5,
+                                    0.14285714285714296,
+                                    0.14285714285714293,
+                                    0.14285714285714293,
+                                    0.14285714285714293,
+                                    0.14285714285714293,
+                                    0.1428571428571429
+                                ],
+                                "contributions": [
+                                    79.00000000000001,
+                                    -6.875452588214367e-15,
+                                    -9.008666828386989e-15,
+                                    -5.6938580834347344e-15,
+                                    3.578090205077647e-14,
+                                    -2.157004733557448e-15,
+                                    -3.0451831532575732e-15
+                                ]
+                            },
+                            {
+                                "date": "2024-03-16",
+                                "method": "interventional-linear-shap",
+                                "featureNames": [
+                                    "elapsed_calendar_days",
+                                    "tuesday",
+                                    "wednesday",
+                                    "thursday",
+                                    "friday",
+                                    "saturday",
+                                    "sunday"
+                                ],
+                                "baseValue": 168.99999999999983,
+                                "prediction": 249.99999999999986,
+                                "backgroundSize": 70,
+                                "backgroundMeans": [
+                                    34.5,
+                                    0.14285714285714296,
+                                    0.14285714285714293,
+                                    0.14285714285714293,
+                                    0.14285714285714293,
+                                    0.14285714285714293,
+                                    0.1428571428571429
+                                ],
+                                "contributions": [
+                                    81.00000000000001,
+                                    -6.875452588214367e-15,
+                                    -9.008666828386989e-15,
+                                    -5.6938580834347344e-15,
+                                    -5.9634836751294155e-15,
+                                    1.2942028401344682e-14,
+                                    -3.0451831532575732e-15
+                                ]
+                            },
+                            {
+                                "date": "2024-03-17",
+                                "method": "interventional-linear-shap",
+                                "featureNames": [
+                                    "elapsed_calendar_days",
+                                    "tuesday",
+                                    "wednesday",
+                                    "thursday",
+                                    "friday",
+                                    "saturday",
+                                    "sunday"
+                                ],
+                                "baseValue": 168.99999999999983,
+                                "prediction": 251.99999999999986,
+                                "backgroundSize": 70,
+                                "backgroundMeans": [
+                                    34.5,
+                                    0.14285714285714296,
+                                    0.14285714285714293,
+                                    0.14285714285714293,
+                                    0.14285714285714293,
+                                    0.14285714285714293,
+                                    0.1428571428571429
+                                ],
+                                "contributions": [
+                                    83.00000000000001,
+                                    -6.875452588214367e-15,
+                                    -9.008666828386989e-15,
+                                    -5.6938580834347344e-15,
+                                    -5.9634836751294155e-15,
+                                    -2.157004733557448e-15,
+                                    1.827109891954543e-14
+                                ]
+                            }
+                        ],
+                        "featureImportance": {
+                            "method": "mean-absolute-linear-shap",
+                            "sampleCount": 7,
+                            "backgroundSize": 70,
+                            "features": [
+                                {
+                                    "feature": "elapsed_calendar_days",
+                                    "index": 0,
+                                    "meanAbsoluteShap": 77.00000000000001,
+                                    "meanSignedShap": 77.00000000000001
+                                },
+                                {
+                                    "feature": "wednesday",
+                                    "index": 2,
+                                    "meanAbsoluteShap": 1.544342884866341e-14,
+                                    "meanSignedShap": -4.0569989411366324e-30
+                                },
+                                {
+                                    "feature": "tuesday",
+                                    "index": 1,
+                                    "meanAbsoluteShap": 1.1786490151224622e-14,
+                                    "meanSignedShap": -5.860109581641802e-30
+                                },
+                                {
+                                    "feature": "friday",
+                                    "index": 4,
+                                    "meanAbsoluteShap": 1.0223114871650424e-14,
+                                    "meanSignedShap": -2.930054790820901e-30
+                                },
+                                {
+                                    "feature": "thursday",
+                                    "index": 3,
+                                    "meanAbsoluteShap": 9.7608995716024e-15,
+                                    "meanSignedShap": -2.4792771306946085e-30
+                                },
+                                {
+                                    "feature": "sunday",
+                                    "index": 6,
+                                    "meanAbsoluteShap": 5.220313977012982e-15,
+                                    "meanSignedShap": -1.3523329803788773e-30
+                                },
+                                {
+                                    "feature": "saturday",
+                                    "index": 5,
+                                    "meanAbsoluteShap": 3.697722400384196e-15,
+                                    "meanSignedShap": -1.0142497352841581e-30
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "metrics": {
+                "preparationMs": 4.744799999999998,
+                "forecastMs": 29.97410000000002,
+                "totalMs": 35.17750000000001
+            }
+        },
+        "segmentation": {
+            "segmentation": {
+                "settings": {
+                    "mode": "auto",
+                    "k": 2,
+                    "seed": 42,
+                    "maxIterations": 100,
+                    "tolerance": 0.000001
+                },
+                "featureNames": [
+                    "recency",
+                    "frequency",
+                    "monetary"
+                ],
+                "featureStatistics": {
+                    "recency": {
+                        "mean": 2,
+                        "std": 1.4142135623730951
+                    },
+                    "frequency": {
+                        "mean": 14,
+                        "std": 0
+                    },
+                    "monetary": {
+                        "mean": 2366,
+                        "std": 39.59797974644666
+                    }
+                },
+                "centroids": [
+                    [
+                        -0.7071067811865475,
+                        0,
+                        0.7071067811865476
+                    ],
+                    [
+                        1.0606601717798212,
+                        0,
+                        -1.0606601717798214
+                    ]
+                ],
+                "customers": [
+                    {
+                        "customerId": "Customer 1",
+                        "recency": 4,
+                        "frequency": 14,
+                        "monetary": 2310,
+                        "cluster": 1
+                    },
+                    {
+                        "customerId": "Customer 2",
+                        "recency": 3,
+                        "frequency": 14,
+                        "monetary": 2338,
+                        "cluster": 1
+                    },
+                    {
+                        "customerId": "Customer 3",
+                        "recency": 2,
+                        "frequency": 14,
+                        "monetary": 2366,
+                        "cluster": 0
+                    },
+                    {
+                        "customerId": "Customer 4",
+                        "recency": 1,
+                        "frequency": 14,
+                        "monetary": 2394,
+                        "cluster": 0
+                    },
+                    {
+                        "customerId": "Customer 5",
+                        "recency": 0,
+                        "frequency": 14,
+                        "monetary": 2422,
+                        "cluster": 0
+                    }
+                ],
+                "profiles": [
+                    {
+                        "cluster": 0,
+                        "customerCount": 3,
+                        "percentage": 60,
+                        "averageRecency": 1,
+                        "averageFrequency": 14,
+                        "averageMonetary": 2394,
+                        "totalMonetary": 7182,
+                        "label": "Customer group",
+                        "description": "More recent purchases, order frequency close to the average, and historical spending close to the average compared with the overall customer average.",
+                        "relativeRfm": {
+                            "recency": "low",
+                            "frequency": "average",
+                            "monetary": "average"
+                        }
+                    },
+                    {
+                        "cluster": 1,
+                        "customerCount": 2,
+                        "percentage": 40,
+                        "averageRecency": 3.5,
+                        "averageFrequency": 14,
+                        "averageMonetary": 2324,
+                        "totalMonetary": 4648,
+                        "label": "Customers with older purchases",
+                        "description": "Older last purchases, order frequency close to the average, and historical spending close to the average compared with the overall customer average.",
+                        "relativeRfm": {
+                            "recency": "high",
+                            "frequency": "average",
+                            "monetary": "average"
+                        }
+                    }
+                ],
+                "clusterSizes": [
+                    3,
+                    2
+                ],
+                "metrics": {
+                    "inertia": 2.5,
+                    "silhouetteScore": 0.46761904761904755,
+                    "iterations": 2,
+                    "converged": true
+                },
+                "evaluation": {
+                    "evaluations": [
+                        {
+                            "k": 2,
+                            "silhouetteScore": 0.46761904761904755,
+                            "inertia": 2.5,
+                            "iterations": 2,
+                            "converged": true,
+                            "clusterSizes": [
+                                3,
+                                2
+                            ],
+                            "minClusterSize": 2,
+                            "minClusterPercentage": 40
+                        },
+                        {
+                            "k": 3,
+                            "silhouetteScore": 0.2533333333333333,
+                            "inertia": 1,
+                            "iterations": 2,
+                            "converged": true,
+                            "clusterSizes": [
+                                2,
+                                2,
+                                1
+                            ],
+                            "minClusterSize": 1,
+                            "minClusterPercentage": 20
+                        },
+                        {
+                            "k": 4,
+                            "silhouetteScore": 0.1,
+                            "inertia": 0.49999999999999994,
+                            "iterations": 2,
+                            "converged": true,
+                            "clusterSizes": [
+                                1,
+                                2,
+                                1,
+                                1
+                            ],
+                            "minClusterSize": 1,
+                            "minClusterPercentage": 20
+                        },
+                        {
+                            "k": 5,
+                            "silhouetteScore": 0,
+                            "inertia": 0,
+                            "iterations": 1,
+                            "converged": true,
+                            "clusterSizes": [
+                                1,
+                                1,
+                                1,
+                                1,
+                                1
+                            ],
+                            "minClusterSize": 1,
+                            "minClusterPercentage": 20
+                        }
+                    ]
+                },
+                "dataQuality": {
+                    "totalRows": 70,
+                    "eligibleRows": 70,
+                    "excludedRows": 0,
+                    "referenceDate": "2024-03-10",
+                    "exclusions": {
+                        "invalidDate": 0,
+                        "invalidAmount": 0,
+                        "nonPositiveAmount": 0,
+                        "missingCustomerId": 0,
+                        "missingOrderId": 0
+                    }
+                }
+            },
+            "metrics": {
+                "preparationMs": 3.3881000000000085,
+                "segmentationMs": 5.786200000000008,
+                "totalMs": 9.395800000000008
+            }
+        }
+    }
+}

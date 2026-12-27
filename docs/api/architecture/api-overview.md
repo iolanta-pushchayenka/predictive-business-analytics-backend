@@ -6,7 +6,7 @@ The Predictive Business Analytics API is implemented using Node.js and Express.j
 
 The backend uses PostgreSQL for data storage and Sequelize ORM for database operations.
 
-The API currently supports health checks, user authentication, dataset validation, exploratory data analysis (EDA), sales forecasting, and customer segmentation. Analysis history remains planned.
+The API currently supports health checks, user authentication, dataset validation, exploratory data analysis (EDA), sales forecasting, customer segmentation, and analysis history.
 
 ## 2. Architecture Diagram
 
@@ -26,7 +26,7 @@ H[("PostgreSQL Database")]
     C --> D
     D --> E
     E -->|"Analytics"| F
-    E -->|"Authentication / Persistence"| G
+    E -->|"Authentication / History reads and writes"| G
     G --> H
 ```
 
@@ -37,10 +37,10 @@ The main architectural components have the following responsibilities:
 - **API Client:** Sends HTTP requests and processes API responses.
 - **Express Routes and Middleware:** Direct requests to the appropriate handlers and apply authentication, rate limiting, and request-processing middleware.
 - **Controllers:** Validate incoming data, invoke the required services, and return HTTP responses.
-- **Services:** Implement authentication, data preparation, EDA, forecasting, and customer segmentation.
+- **Services:** Implement authentication, data preparation, EDA, forecasting, customer segmentation, and analysis history.
 - **analytics-core:** Provides shared JavaScript algorithms for data preparation and analytical calculations.
 - **Sequelize Models:** Provide access to PostgreSQL tables through the ORM.
-- **PostgreSQL:** Stores user accounts and other application data.
+- **PostgreSQL:** Stores user accounts, dataset profiles, and saved results.
 
 ## 3. Authentication Request Flow
 
@@ -81,16 +81,23 @@ For protected requests, authentication middleware verifies the supplied JWT befo
 
 ## 4. API Resources
 
-The public API contains three main resource groups:
+The public API contains four main resource groups:
 
 | Resource       | Endpoints                                                                                                                 | Purpose                                                               |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | Health         | `GET /api/health`                                                                                                         | Check HTTP API availability                                           |
 | Authentication | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`                                                     | Manage registration, authentication, and authenticated user retrieval |
 | Analytics      | `POST /api/analyses/validate`, `POST /api/analyses/eda`, `POST /api/analyses/forecast`, `POST /api/analyses/segmentation` | Validate datasets and perform business analytics                      |
+| History | `GET /api/analyses/history`, `GET /api/analyses/history/{analysisId}` | List and restore saved analyses |
 
 The detailed API contracts are defined in [`../openapi.yaml`](../openapi.yaml).
 
-## 5. Current Scope and Future Extensions
+## 5. Analysis Persistence and Retrieval
 
-Dataset validation, EDA, forecasting, and customer segmentation are implemented using the shared analytics-core library. Analytical requests currently return results without persisting uploaded CSV data or analysis results. Server-side analysis history remains planned.
+Browser calculations run locally without writing to backend history. On the server, `analytics-core` prepares parsed CSV rows and computes results. Validation never saves an analysis. EDA, forecasting, and segmentation return results directly unless the client supplies a `sessionKey`.
+
+For a save, the service looks up the authenticated user's session by user ID and key. A SHA-256 fingerprint covers `rows`, `columns`, `mapping`, and `formats`. Array order matters, while object key order, names and clustering options do not affect the fingerprint. A mismatch returns HTTP 409.
+
+The service creates or reuses the analysis and writes the selected result in one transaction. Repeating the same calculation replaces only that result. PostgreSQL stores the dataset profile, fingerprint, relational result records and JSONB details. It does not retain the CSV file or raw input rows.
+
+The history list reads metadata and result flags. The detail request verifies ownership before loading the available results in parallel. The read services reconstruct the dashboard without rerunning calculations. Saved segmentation uses customer pseudonyms.

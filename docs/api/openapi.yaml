@@ -3,12 +3,14 @@ openapi: 3.1.0
 
 info:
     title: Predictive Business Analytics API
-    version: 1.1.1
+    version: 1.2.0
     description: >
         REST API for the Predictive Business Analytics web platform. Supports
         authentication, dataset validation, exploratory data analysis, sales
         forecasting, and RFM-based customer segmentation. Analytical calculations
-        use the shared analytics-core library.
+        use the shared analytics-core library. Browser calculations stay local.
+        Server calculations can save results in PostgreSQL for authenticated
+        history retrieval. Source CSV files are never stored in PostgreSQL.
 
 # Available API servers
 servers:
@@ -28,6 +30,9 @@ tags:
 
     - name: Analytics
       description: Dataset validation, EDA, forecasting, and customer segmentation
+
+    - name: History
+      description: Saved analyses belonging to the authenticated user
 
 # API endpoints
 paths:
@@ -295,7 +300,8 @@ paths:
             description: >
                 Validates a parsed CSV dataset using the shared analytics-core
                 preparation pipeline. Returns quality and validation results and
-                computation time. Does not persist the input CSV.
+                computation time. Checks sessionKey, name and filename if supplied but never
+                saves results or returns an analysisId.
             operationId: validateAnalysis
             security:
                 - bearerAuth: []
@@ -636,8 +642,8 @@ paths:
 
                 "400":
                     description: >
-                        Invalid request structure, CSV rows, column mapping, or format
-                        settings.
+                        Invalid request structure, CSV rows, column mapping, formats,
+                        session key, filename or analysis name.
                     content:
                         application/json:
                             schema:
@@ -690,6 +696,9 @@ paths:
                 Validates and prepares the dataset, then calculates exploratory data
                 analysis using analytics-core. Returns EDA output, data-quality
                 information, and computation timings.
+                With sessionKey, saves or replaces this result for the authenticated
+                user and returns analysisId. Without it, performs no history write.
+                Unexpected storage errors return HTTP 500 (Internal server error).
             operationId: calculateEdaAnalysis
             security:
                 - bearerAuth: []
@@ -1441,8 +1450,8 @@ paths:
 
                 "400":
                     description: >
-                        Invalid request structure, CSV rows, column mapping, or format
-                        settings.
+                        Invalid request structure, CSV rows, column mapping, formats,
+                        session key, filename or analysis name.
                     content:
                         application/json:
                             schema:
@@ -1459,6 +1468,8 @@ paths:
                         application/json:
                             schema:
                                 $ref: "#/components/schemas/ErrorResponse"
+                "409":
+                    $ref: "#/components/responses/SessionConflict"
                 "413":
                     description: >
                         Dataset exceeds 50,000 rows or 100 columns, or request body exceeds
@@ -1479,6 +1490,14 @@ paths:
 
                 "415":
                     $ref: "#/components/responses/UnsupportedJsonBody"
+                "422":
+                    description: Invalid EDA result fields or missing analysis session during persistence
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                            example:
+                                error: Analysis session not found
                 "500":
                     description: Unexpected server error
                     content:
@@ -1496,6 +1515,9 @@ paths:
                 records, and calculates sales forecasts using analytics-core. The
                 eligible calendar span may not exceed 1827 days. Insufficient or
                 unusable history returns HTTP 422.
+                With sessionKey, saves or replaces this result for the authenticated
+                user and returns analysisId. Without it, performs no history write.
+                Unexpected storage errors return HTTP 500 (Internal server error).
             operationId: forecastAnalysis
             security:
                 - bearerAuth: []
@@ -2401,8 +2423,8 @@ paths:
 
                 "400":
                     description: >
-                        Invalid request structure, CSV rows, column mapping, or format
-                        settings.
+                        Invalid request structure, CSV rows, column mapping, formats,
+                        session key, filename or analysis name.
                     content:
                         application/json:
                             schema:
@@ -2413,6 +2435,8 @@ paths:
                         application/json:
                             schema:
                                 $ref: "#/components/schemas/ErrorResponse"
+                "409":
+                    $ref: "#/components/responses/SessionConflict"
                 "413":
                     description: >
                         Dataset exceeds 50,000 rows or 100 columns, or request body exceeds
@@ -2436,7 +2460,8 @@ paths:
                 "422":
                     description: >
                         Insufficient or unusable sales history, including a calendar span
-                        over 1827 days.
+                        over 1827 days. Also returned for invalid forecast points,
+                        incomplete results or a missing session during persistence.
                     content:
                         application/json:
                             schema:
@@ -2464,8 +2489,10 @@ paths:
                 and Monetary features, standardizes them using Z-score, and applies
                 K-means clustering. Supports automatic K selection by Silhouette Score
                 and manual K selection from 2 to 5. Requires Customer ID and Order ID
-                mappings. Supports up to 2000 eligible customers. Does not persist the
-                uploaded CSV or analysis results.
+                mappings. Supports up to 2000 eligible customers.
+                With sessionKey, saves or replaces this result for the authenticated
+                user and returns analysisId. Without it, performs no history write.
+                Unexpected storage errors return HTTP 500 (Internal server error).
             operationId: segmentationAnalysis
             security:
                 - bearerAuth: []
@@ -3105,7 +3132,7 @@ paths:
                                             totalMs: 0.7242000000005646
 
                 "400":
-                    description: Invalid CSV data, mapping, or segmentation options
+                    description: Invalid CSV data, mapping, formats, history metadata or segmentation options
                     content:
                         application/json:
                             schema:
@@ -3123,6 +3150,8 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ErrorResponse"
 
+                "409":
+                    $ref: "#/components/responses/SessionConflict"
                 "413":
                     description: >
                         Request exceeds 50000 rows, 100 columns, or the 10 MB JSON payload
@@ -3149,6 +3178,8 @@ paths:
                         Fewer than 2 or more than 2000 eligible customers, insufficient
                         distinct RFM points, K exceeding the customer count, failure to
                         initialize or repair clusters, or no converged automatic solution.
+                        Also covers invalid RFM points, profiles, cluster sizes, metadata,
+                        missing metrics or a missing session during persistence.
                     content:
                         application/json:
                             schema:
@@ -3161,9 +3192,139 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ErrorResponse"
 
+    /api/analyses/history:
+        get:
+            tags:
+                - History
+            summary: List saved analyses
+            description: Returns only the authenticated user's metadata and result flags,
+                ordered by createdAt descending, then id descending. Missing dataset
+                metadata is null.
+            operationId: getAnalysisHistory
+            security:
+                - bearerAuth: []
+            responses:
+                "200":
+                    description: Saved analyses, newest first
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/AnalysisHistory"
+                            examples:
+                                saved:
+                                    value:
+                                        analyses:
+                                            - id: 2e65a176-530f-4529-931e-ea3650c147b7
+                                              name: Winter sales
+                                              filename: sales.csv
+                                              createdAt: 2026-12-20T10:00:00.000Z
+                                              updatedAt: 2026-12-20T10:00:00.000Z
+                                              resultVersion: 1
+                                              dataset:
+                                                  totalRows: 70
+                                                  totalColumns: 4
+                                                  minDate: 2024-01-01
+                                                  maxDate: 2024-03-10
+                                              availableResults:
+                                                  eda: true
+                                                  forecast: true
+                                                  segmentation: true
+                                empty:
+                                    value:
+                                        analyses: []
+                "400":
+                    $ref: "#/components/responses/MalformedJsonBody"
+                "401":
+                    description: Missing, invalid or expired Bearer JWT
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                            example:
+                                error: Authentication token is required
+                "413":
+                    $ref: "#/components/responses/RequestBodyTooLarge"
+                "415":
+                    $ref: "#/components/responses/UnsupportedJsonBody"
+                "500":
+                    description: Unexpected error while reading saved data
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                            example:
+                                error: Internal server error
+
+    /api/analyses/history/{analysisId}:
+        get:
+            tags:
+                - History
+            summary: Restore a saved analysis
+            description: Checks ownership before reading results. Each missing result is null.
+                Saved blocks omit the direct response's top-level dataQuality and
+                analysisId. No CSV or recalculation is needed.
+            operationId: getAnalysisHistoryById
+            security:
+                - bearerAuth: []
+            parameters:
+                - name: analysisId
+                  in: path
+                  required: true
+                  description: Analysis UUID returned by a saved calculation or history listing.
+                  schema:
+                      type: string
+                      format: uuid
+            responses:
+                "200":
+                    description: Saved dashboard with available results
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/SavedAnalysis"
+                "400":
+                    $ref: "#/components/responses/MalformedJsonBody"
+                "401":
+                    description: Missing, invalid or expired Bearer JWT
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                            example:
+                                error: Authentication token is required
+                "404":
+                    description: Analysis does not exist or belongs to another user
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                            example:
+                                error: Analysis not found
+                "413":
+                    $ref: "#/components/responses/RequestBodyTooLarge"
+                "415":
+                    $ref: "#/components/responses/UnsupportedJsonBody"
+                "500":
+                    description: Unexpected error while reading saved data
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                            example:
+                                error: Internal server error
+
 # Reusable data models
 components:
     responses:
+        SessionConflict:
+            description: This user already used the session key with a different dataset or
+                preparation settings.
+            content:
+                application/json:
+                    schema:
+                        $ref: "#/components/schemas/ErrorResponse"
+                    example:
+                        error: This analysis session belongs to a different dataset
+
         MalformedJsonBody:
             description: Malformed JSON request body
             content:
@@ -3174,7 +3335,7 @@ components:
                         error: Invalid JSON request body
 
         RequestBodyTooLarge:
-            description: JSON request body exceeds the configured size limit
+            description: JSON body exceeds 10 MB under /api/analyses or 100 KB elsewhere
             content:
                 application/json:
                     schema:
@@ -3308,15 +3469,36 @@ components:
         AnalysisRequest:
             type: object
             description: >
-                The parsed CSV payload shared by validation, EDA, and forecasting. Rows
+                Parsed CSV data shared by all four analytical POST operations. Rows
                 and columns must be nonempty; the server rejects additional row keys,
-                duplicate column names, and unsupported formats.
+                duplicate column names, and unsupported formats. Invalid history metadata
+                returns HTTP 400 (Invalid analysis session key, Invalid CSV filename,
+                or Invalid analysis name).
             required:
                 - rows
                 - columns
                 - mapping
                 - formats
             properties:
+                sessionKey:
+                    type: string
+                    format: uuid
+                    description: Optional client-generated UUID. Reuse for the same user, rows,
+                        columns, mapping and formats. Changing these dataset inputs causes HTTP
+                        409 on save. Array order matters. Object key order and segmentation
+                        options do not affect the fingerprint.
+                filename:
+                    type:
+                        - string
+                        - "null"
+                    maxLength: 255
+                    pattern: \S
+                    description: Original filename at creation. Omit or send null if unknown.
+                name:
+                    type: string
+                    maxLength: 255
+                    pattern: \S
+                    description: Initial analysis name. Defaults to filename, then Untitled analysis.
                 rows:
                     type: array
                     description: >
@@ -3512,6 +3694,10 @@ components:
                 - dataQuality
                 - metrics
             properties:
+                analysisId:
+                    type: string
+                    format: uuid
+                    description: Present only after a successful save with sessionKey.
                 eda:
                     $ref: "#/components/schemas/EdaResult"
                 dataQuality:
@@ -3540,6 +3726,10 @@ components:
                 - dataQuality
                 - metrics
             properties:
+                analysisId:
+                    type: string
+                    format: uuid
+                    description: Present only after a successful save with sessionKey.
                 forecast:
                     $ref: "#/components/schemas/ForecastResult"
                 dataQuality:
@@ -3677,6 +3867,10 @@ components:
                 - dataQuality
                 - metrics
             properties:
+                analysisId:
+                    type: string
+                    format: uuid
+                    description: Present only after a successful save with sessionKey.
                 segmentation:
                     type: object
                     required:
@@ -4878,6 +5072,308 @@ components:
                 referenceDate:
                     type: string
                     format: date
+
+        AnalysisMetadata:
+            type: object
+            required:
+                - id
+                - name
+                - filename
+                - createdAt
+                - updatedAt
+                - resultVersion
+                - dataset
+            properties:
+                id:
+                    type: string
+                    format: uuid
+                name:
+                    type: string
+                filename:
+                    type:
+                        - string
+                        - "null"
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+                resultVersion:
+                    type: integer
+                    minimum: 1
+                dataset:
+                    type: object
+                    required:
+                        - totalRows
+                        - totalColumns
+                        - minDate
+                        - maxDate
+                    properties:
+                        totalRows:
+                            type:
+                                - integer
+                                - "null"
+                        totalColumns:
+                            type:
+                                - integer
+                                - "null"
+                        minDate:
+                            type:
+                                - string
+                                - "null"
+                            format: date
+                        maxDate:
+                            type:
+                                - string
+                                - "null"
+                            format: date
+
+        AvailableResults:
+            type: object
+            required:
+                - eda
+                - forecast
+                - segmentation
+            properties:
+                eda:
+                    type: boolean
+                forecast:
+                    type: boolean
+                segmentation:
+                    type: boolean
+
+        AnalysisHistory:
+            type: object
+            required:
+                - analyses
+            properties:
+                analyses:
+                    type: array
+                    items:
+                        allOf:
+                            - $ref: "#/components/schemas/AnalysisMetadata"
+                            - type: object
+                              required:
+                                  - availableResults
+                              properties:
+                                  availableResults:
+                                      $ref: "#/components/schemas/AvailableResults"
+
+        SavedAnalysis:
+            type: object
+            required:
+                - analysis
+                - results
+            properties:
+                analysis:
+                    $ref: "#/components/schemas/AnalysisMetadata"
+                results:
+                    type: object
+                    required:
+                        - eda
+                        - forecast
+                        - segmentation
+                    properties:
+                        eda:
+                            oneOf:
+                                - $ref: "#/components/schemas/SavedEda"
+                                - type: "null"
+                        forecast:
+                            oneOf:
+                                - $ref: "#/components/schemas/SavedForecast"
+                                - type: "null"
+                        segmentation:
+                            oneOf:
+                                - $ref: "#/components/schemas/SavedSegmentation"
+                                - type: "null"
+
+        SavedEda:
+            description: Restored monetary KPIs are numeric. Older records can have empty
+                series, null comparisons, concentration, correlations or timings.
+            type: object
+            required:
+                - eda
+                - metrics
+            properties:
+                eda:
+                    type: object
+                    required:
+                        - totalRevenue
+                        - numberOfOrders
+                        - uniqueCustomers
+                        - averageOrderValue
+                        - monthlyChanges
+                        - monthlySales
+                        - salesByCategory
+                        - salesDistribution
+                        - correlationAnalysis
+                        - dailySales
+                        - dailySalesByCategory
+                        - monthlySalesByCategory
+                        - salesPerformanceHeatmap
+                        - revenueConcentration
+                    properties:
+                        totalRevenue:
+                            type:
+                                - number
+                                - "null"
+                        numberOfOrders:
+                            $ref: "#/components/schemas/EdaResult/properties/numberOfOrders"
+                        uniqueCustomers:
+                            $ref: "#/components/schemas/EdaResult/properties/uniqueCustomers"
+                        averageOrderValue:
+                            type:
+                                - number
+                                - "null"
+                        monthlyChanges:
+                            $ref: "#/components/schemas/EdaResult/properties/monthlyChanges"
+                        monthlySales:
+                            $ref: "#/components/schemas/EdaResult/properties/monthlySales"
+                        salesByCategory:
+                            $ref: "#/components/schemas/EdaResult/properties/salesByCategory"
+                        salesDistribution:
+                            type: array
+                            items:
+                                type: object
+                                required:
+                                    - range
+                                    - axisLabel
+                                    - min
+                                    - max
+                                    - count
+                                properties:
+                                    range:
+                                        type:
+                                            - string
+                                            - "null"
+                                    axisLabel:
+                                        type:
+                                            - string
+                                            - "null"
+                                    min:
+                                        type:
+                                            - number
+                                            - "null"
+                                    max:
+                                        type:
+                                            - number
+                                            - "null"
+                                    count:
+                                        type: integer
+                        correlationAnalysis:
+                            oneOf:
+                                - $ref: "#/components/schemas/EdaResult/properties/correlationAnalysis"
+                                - type: "null"
+                        dailySales:
+                            $ref: "#/components/schemas/EdaResult/properties/dailySales"
+                        dailySalesByCategory:
+                            $ref: "#/components/schemas/EdaResult/properties/dailySalesByCategory"
+                        monthlySalesByCategory:
+                            $ref: "#/components/schemas/EdaResult/properties/monthlySalesByCategory"
+                        salesPerformanceHeatmap:
+                            $ref: "#/components/schemas/EdaResult/properties/salesPerformanceHeatmap"
+                        revenueConcentration:
+                            oneOf:
+                                - $ref: "#/components/schemas/EdaResult/properties/revenueConcentration"
+                                - type: "null"
+                metrics:
+                    oneOf:
+                        - $ref: "#/components/schemas/EdaResponse/properties/metrics"
+                        - type: "null"
+
+        SavedForecast:
+            type: object
+            required:
+                - forecast
+                - metrics
+            properties:
+                forecast:
+                    $ref: "#/components/schemas/ForecastResult"
+                metrics:
+                    $ref: "#/components/schemas/ForecastResponse/properties/metrics"
+
+        SavedSegmentation:
+            description: Customers use pseudonyms. Automatic mode restores evaluations only.
+                Manual mode returns null for evaluation.
+            type: object
+            required:
+                - segmentation
+                - metrics
+            properties:
+                segmentation:
+                    type: object
+                    required:
+                        - customers
+                        - profiles
+                        - clusterSizes
+                        - centroids
+                        - featureNames
+                        - featureStatistics
+                        - metrics
+                        - settings
+                        - evaluation
+                        - dataQuality
+                    properties:
+                        customers:
+                            type: array
+                            items:
+                                allOf:
+                                    - $ref: "#/components/schemas/SegmentationResponse/properties/segmentation/properties/customers/items"
+                                    - type: object
+                                      required:
+                                          - customerId
+                                      properties:
+                                          customerId:
+                                              type: string
+                                              pattern: ^Customer [1-9][0-9]*$
+                        profiles:
+                            $ref: "#/components/schemas/SegmentationResponse/properties/segmentation/properties/profiles"
+                        clusterSizes:
+                            $ref: "#/components/schemas/SegmentationResponse/properties/segmentation/properties/clusterSizes"
+                        centroids:
+                            $ref: "#/components/schemas/SegmentationResponse/properties/segmentation/properties/centroids"
+                        featureNames:
+                            $ref: "#/components/schemas/SegmentationResponse/properties/segmentation/properties/featureNames"
+                        featureStatistics:
+                            $ref: "#/components/schemas/SegmentationResponse/properties/segmentation/properties/featureStatistics"
+                        metrics:
+                            $ref: "#/components/schemas/SegmentationResponse/properties/segmentation/properties/metrics"
+                        settings:
+                            $ref: "#/components/schemas/SegmentationResponse/properties/segmentation/properties/settings"
+                        evaluation:
+                            oneOf:
+                                - type: object
+                                  required:
+                                      - evaluations
+                                  properties:
+                                      evaluations:
+                                          type: array
+                                          items:
+                                              $ref: "#/components/schemas/ClusterCountEvaluation"
+                                - type: "null"
+                        dataQuality:
+                            type: object
+                            description: Saved row counts and exclusions omit customerCount.
+                            required:
+                                - totalRows
+                                - eligibleRows
+                                - excludedRows
+                                - exclusions
+                                - referenceDate
+                            properties:
+                                totalRows:
+                                    $ref: "#/components/schemas/RfmQualityReport/properties/totalRows"
+                                eligibleRows:
+                                    $ref: "#/components/schemas/RfmQualityReport/properties/eligibleRows"
+                                excludedRows:
+                                    $ref: "#/components/schemas/RfmQualityReport/properties/excludedRows"
+                                exclusions:
+                                    $ref: "#/components/schemas/RfmQualityReport/properties/exclusions"
+                                referenceDate:
+                                    $ref: "#/components/schemas/RfmQualityReport/properties/referenceDate"
+                metrics:
+                    $ref: "#/components/schemas/SegmentationResponse/properties/metrics"
 
     securitySchemes:
         bearerAuth:

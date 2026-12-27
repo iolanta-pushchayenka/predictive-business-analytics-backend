@@ -60,6 +60,8 @@ Authorization: Bearer <jwt_access_token>
 
 For protected API requests, the backend verifies the HS256 signature and requires a numeric expiration time (`exp`) and a UUID-formatted user identifier (`sub`). The `/api/auth/me` endpoint also retrieves the user from PostgreSQL.
 
+History requests use the same Bearer JWT. The server takes the owner ID from `sub`. The list includes only that user's analyses. A request for another user's analysis returns HTTP 404 (`Analysis not found`), just like an unknown analysis ID. The `sessionKey` groups calculations and grants no access rights.
+
 If the token is valid and the user exists, the API returns:
 
 **HTTP 200 OK**

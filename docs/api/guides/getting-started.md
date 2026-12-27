@@ -173,6 +173,8 @@ The current implementation provides the following endpoints:
 | POST   | `/api/analyses/eda`          | Perform exploratory data analysis         | Bearer JWT     |
 | POST   | `/api/analyses/forecast`     | Generate a sales revenue forecast         | Bearer JWT     |
 | POST   | `/api/analyses/segmentation` | Perform K-means customer segmentation     | Bearer JWT     |
+| GET    | `/api/analyses/history` | List saved analyses | Bearer JWT |
+| GET    | `/api/analyses/history/{analysisId}` | Restore a saved analysis | Bearer JWT |
 
 Registration and login return a JWT access token.
 

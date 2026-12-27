@@ -1,0 +1,23 @@
+{
+    "analyses": [
+        {
+            "id": "2e65a176-530f-4529-931e-ea3650c147b7",
+            "name": "Winter sales",
+            "filename": "sales.csv",
+            "createdAt": "2026-12-20T10:00:00.000Z",
+            "updatedAt": "2026-12-20T10:00:00.000Z",
+            "resultVersion": 1,
+            "dataset": {
+                "totalRows": 70,
+                "totalColumns": 4,
+                "minDate": "2024-01-01",
+                "maxDate": "2024-03-10"
+            },
+            "availableResults": {
+                "eda": true,
+                "forecast": true,
+                "segmentation": true
+            }
+        }
+    ]
+}
