@@ -1,240 +1,256 @@
-
-# Data Dictionary
-
-**Database:** `diploma_analytics`  
-**DBMS:** PostgreSQL 17  
-**Schema:** `public`
+# PostgreSQL Data Dictionary
 
 ## 1. Database Overview
 
-The PostgreSQL database stores registered user accounts, analysis metadata, and analytical results generated in server-side computation mode.
+The PostgreSQL 17 OLTP database uses the `public` schema to store users, analysis history, dataset metadata and computed analytical results.
+Its 14 application tables fall into five functional groups — Users and Analysis History, Dataset Metadata, Exploratory Data Analysis (EDA), Sales Forecasting and Customer Segmentation.
+These groups describe application functions and do not represent storage layers.
+The database has no separate raw, staging or data mart layers.
+The application persists results in server-side analysis mode and does not store original uploaded CSV files in PostgreSQL.
 
-Original CSV files are not stored in the database. Data validation and preparation will be performed by the application before analytical results are saved to the database.
+## 2. Data Dictionary
 
-The database does not implement separate raw, staging, or data mart layers. Its tables are organised into five functional groups:
+### Users and Analysis History
 
-1. User Management and Analysis History
-2. Dataset Metadata
-3. Exploratory Data Analysis (EDA)
-4. Sales Forecasting
-5. Customer Segmentation
+#### `users`
 
-The database contains 13 application tables. The `SequelizeMeta` table is used internally by Sequelize to track executed migrations and is not part of the application data model.
+Stores account email addresses and password hashes.
+
+| Column          | PostgreSQL Type            | Constraints                               |
+| --------------- | -------------------------- | ----------------------------------------- |
+| `id`            | `UUID`                     | PK, NOT NULL, DEFAULT `gen_random_uuid()` |
+| `email`         | `VARCHAR(255)`             | NOT NULL, UNIQUE                          |
+| `password_hash` | `TEXT`                     | NOT NULL                                  |
+| `created_at`    | `TIMESTAMP WITH TIME ZONE` | NOT NULL, DEFAULT `CURRENT_TIMESTAMP`     |
+| `updated_at`    | `TIMESTAMP WITH TIME ZONE` | NOT NULL, DEFAULT `CURRENT_TIMESTAMP`     |
 
-**Notation:**
+#### `analyses`
 
-- **PK** — Primary Key
-- **FK** — Foreign Key
-- **NN** — NOT NULL
-- **UQ** — UNIQUE
-- **CK** — CHECK constraint
-- **DEFAULT** — Default value
+Identifies each saved analysis and its owner.
 
-The Constraints column describes rules enforced by PostgreSQL. The Description / Data Quality column explains the expected meaning and validity of the stored values. Application-level expectations are not necessarily enforced by database constraints.
+| Column           | PostgreSQL Type            | Constraints                               |
+| ---------------- | -------------------------- | ----------------------------------------- |
+| `id`             | `UUID`                     | PK, NOT NULL, DEFAULT `gen_random_uuid()` |
+| `user_id`        | `UUID`                     | NOT NULL, FK → `users(id)`                |
+| `name`           | `VARCHAR(255)`             | NOT NULL                                  |
+| `created_at`     | `TIMESTAMP WITH TIME ZONE` | NOT NULL, DEFAULT `CURRENT_TIMESTAMP`     |
+| `updated_at`     | `TIMESTAMP WITH TIME ZONE` | NOT NULL, DEFAULT `CURRENT_TIMESTAMP`     |
+| `session_key`    | `UUID`                     | NULL                                      |
+| `result_version` | `SMALLINT`                 | NOT NULL, DEFAULT `1`, CHECK ≥ 1          |
 
-## 2. User Management and Analysis History
+`UNIQUE (user_id, session_key)`.
 
-### 2.1 `users`
+### Dataset Metadata
 
-**Description:** Stores registered user accounts and authentication information.
+#### `dataset_profiles`
 
-| Column | Data Type | Key | Constraints | Description / Data Quality |
-|---|---|---|---|---|
-| `id` | UUID | PK | NN, DEFAULT `gen_random_uuid()` | Unique user identifier |
-| `email` | VARCHAR(255) | — | NN, UQ | User email address; expected to have a valid email format |
-| `password_hash` | TEXT | — | NN | Secure password hash; plaintext passwords must not be stored |
-| `created_at` | TIMESTAMPTZ | — | NN, DEFAULT `CURRENT_TIMESTAMP` | Account creation timestamp |
-| `updated_at` | TIMESTAMPTZ | — | NN, DEFAULT `CURRENT_TIMESTAMP` | Last account update timestamp |
+Describes the source dataset for an analysis.
 
-### 2.2 `analyses`
+| Column                | PostgreSQL Type | Constraints                                 |
+| --------------------- | --------------- | ------------------------------------------- |
+| `id`                  | `UUID`          | PK, NOT NULL, DEFAULT `gen_random_uuid()`   |
+| `analysis_id`         | `UUID`          | NOT NULL, FK → `analyses(id)`, UNIQUE       |
+| `filename`            | `VARCHAR(255)`  | NULL                                        |
+| `total_rows`          | `INTEGER`       | NOT NULL, CHECK ≥ 0                         |
+| `total_columns`       | `INTEGER`       | NOT NULL, CHECK ≥ 1                         |
+| `min_date`            | `DATE`          | NULL, CHECK both dates NULL or both present |
+| `max_date`            | `DATE`          | NULL, CHECK ≥ `min_date` when present       |
+| `dataset_fingerprint` | `BYTEA`         | NULL, CHECK exactly 32 bytes                |
 
-**Description:** Stores analysis records associated with registered users.
+### Exploratory Data Analysis (EDA)
 
-| Column | Data Type | Key | Constraints | Description / Data Quality |
-|---|---|---|---|---|
-| `id` | UUID | PK | NN, DEFAULT `gen_random_uuid()` | Unique analysis identifier |
-| `user_id` | UUID | FK → `users.id` | NN | References an existing user |
-| `name` | VARCHAR(255) | — | NN | User-defined analysis name |
-| `created_at` | TIMESTAMPTZ | — | NN, DEFAULT `CURRENT_TIMESTAMP` | Analysis creation timestamp |
-| `updated_at` | TIMESTAMPTZ | — | NN, DEFAULT `CURRENT_TIMESTAMP` | Last analysis update timestamp |
+#### `kpi_results`
 
-## 3. Dataset Metadata
+Summarizes sales indicators and supplementary EDA results for an analysis.
 
-### 3.1 `dataset_profiles`
+| Column                | PostgreSQL Type | Constraints                                                                                                                           |
+| --------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                  | `UUID`          | PK, NOT NULL, DEFAULT `gen_random_uuid()`                                                                                             |
+| `analysis_id`         | `UUID`          | NOT NULL, FK → `analyses(id)`, UNIQUE                                                                                                 |
+| `total_revenue`       | `NUMERIC(24,6)` | NULL, CHECK excludes NaN                                                                                                              |
+| `total_orders`        | `INTEGER`       | NULL, CHECK ≥ 0                                                                                                                       |
+| `total_customers`     | `INTEGER`       | NULL, CHECK ≥ 0                                                                                                                       |
+| `average_order_value` | `NUMERIC(24,2)` | NULL, CHECK excludes NaN                                                                                                              |
+| `eda_details`         | `JSONB`         | NULL, CHECK object with sales arrays, metrics, monthly changes (object or JSON null) and consistent availability statuses and reasons |
+
+#### `sales_trend_points`
 
-**Description:** Stores metadata about the uploaded dataset used for an analysis. The original CSV content is not stored.
+Records daily revenue by analysis.
 
-| Column | Data Type | Key | Constraints | Description / Data Quality |
-|---|---|---|---|---|
-| `id` | UUID | PK | NN, DEFAULT `gen_random_uuid()` | Unique dataset profile identifier |
-| `analysis_id` | UUID | FK → `analyses.id` | NN, UQ | References the associated analysis; at most one dataset profile per analysis |
-| `filename` | VARCHAR(255) | — | NN | Original uploaded file name |
-| `total_rows` | INTEGER | — | NN, CK ≥ 0 | Number of rows in the uploaded dataset |
-| `total_columns` | INTEGER | — | NN, CK ≥ 1 | Number of dataset columns |
-| `min_date` | DATE | — | Nullable, CK | Earliest detected valid date |
-| `max_date` | DATE | — | Nullable, CK | Latest detected valid date |
+| Column          | PostgreSQL Type | Constraints                               |
+| --------------- | --------------- | ----------------------------------------- |
+| `id`            | `UUID`          | PK, NOT NULL, DEFAULT `gen_random_uuid()` |
+| `analysis_id`   | `UUID`          | NOT NULL, FK → `analyses(id)`             |
+| `sales_date`    | `DATE`          | NOT NULL                                  |
+| `total_revenue` | `NUMERIC(24,6)` | NOT NULL, CHECK excludes NaN              |
+
+`UNIQUE (analysis_id, sales_date)`.
 
-**Additional constraint:** `min_date` and `max_date` must either both be NULL or both contain valid dates with `min_date <= max_date`.
+#### `category_sales_points`
 
-## 4. Exploratory Data Analysis (EDA)
+Records revenue and display order by sales category.
 
-### 4.1 `kpi_results`
+| Column          | PostgreSQL Type | Constraints                                    |
+| --------------- | --------------- | ---------------------------------------------- |
+| `id`            | `UUID`          | PK, NOT NULL, DEFAULT `gen_random_uuid()`      |
+| `analysis_id`   | `UUID`          | NOT NULL, FK → `analyses(id)`                  |
+| `category_name` | `TEXT`          | NOT NULL, CHECK nonempty after trimming spaces |
+| `total_revenue` | `NUMERIC(24,6)` | NOT NULL, CHECK excludes NaN                   |
+| `position`      | `INTEGER`       | NULL, CHECK ≥ 0                                |
 
-**Description:** Stores key business performance indicators calculated for an analysis.
-
-| Column | Data Type | Key | Constraints | Description / Data Quality |
-|---|---|---|---|---|
-| `id` | UUID | PK | NN, DEFAULT `gen_random_uuid()` | Unique KPI result identifier |
-| `analysis_id` | UUID | FK → `analyses.id` | NN, UQ | References the associated analysis; at most one KPI record per analysis |
-| `total_revenue` | NUMERIC(18,2) | — | NN, CK ≥ 0 | Total calculated sales revenue |
-| `total_orders` | INTEGER | — | NN, CK ≥ 0 | Total number of orders |
-| `total_customers` | INTEGER | — | Nullable, CK ≥ 0 when present | Number of unique customers; NULL if unavailable |
-
-### 4.2 `sales_trend_points`
-
-**Description:** Stores daily sales revenue values used to display sales trends.
-
-| Column | Data Type | Key | Constraints | Description / Data Quality |
-|---|---|---|---|---|
-| `id` | UUID | PK | NN, DEFAULT `gen_random_uuid()` | Unique sales trend point identifier |
-| `analysis_id` | UUID | FK → `analyses.id` | NN | References the associated analysis |
-| `sales_date` | DATE | — | NN | Date of the aggregated sales |
-| `total_revenue` | NUMERIC(18,2) | — | NN, CK ≥ 0 | Total revenue for the specified date |
-
-**Additional constraint:** `UNIQUE (analysis_id, sales_date)` prevents duplicate daily entries within one analysis.
-
-### 4.3 `category_sales_points`
-
-**Description:** Stores aggregated revenue by product or business category.
-
-| Column | Data Type | Key | Constraints | Description / Data Quality |
-|---|---|---|---|---|
-| `id` | UUID | PK | NN, DEFAULT `gen_random_uuid()` | Unique category sales record identifier |
-| `analysis_id` | UUID | FK → `analyses.id` | NN | References the associated analysis |
-| `category_name` | VARCHAR(255) | — | NN, CK non-empty after trimming | Category name |
-| `total_revenue` | NUMERIC(18,2) | — | NN, CK ≥ 0 | Total revenue associated with the category |
-
-**Additional constraint:** `UNIQUE (analysis_id, category_name)` prevents duplicate categories within one analysis.
-
-### 4.4 `eda_summary_stats`
-
-**Description:** Stores descriptive statistics for numerical dataset metrics.
-
-| Column | Data Type | Key | Constraints | Description / Data Quality |
-|---|---|---|---|---|
-| `id` | UUID | PK | NN, DEFAULT `gen_random_uuid()` | Unique summary statistics record identifier |
-| `analysis_id` | UUID | FK → `analyses.id` | NN | References the associated analysis |
-| `metric_name` | VARCHAR(255) | — | NN, CK non-empty after trimming | Name of the analysed numerical metric |
-| `valid_count` | INTEGER | — | NN, CK ≥ 1 | Number of valid values used in the calculation |
-| `missing_count` | INTEGER | — | NN, CK ≥ 0 | Number of missing or excluded values recorded for the metric |
-| `min_value` | NUMERIC(20,6) | — | NN, CK | Minimum observed value |
-| `max_value` | NUMERIC(20,6) | — | NN, CK | Maximum observed value; must be ≥ minimum |
-| `mean_value` | NUMERIC(20,6) | — | NN, CK | Arithmetic mean; must lie within the minimum and maximum |
-| `median_value` | NUMERIC(20,6) | — | NN, CK | Median; must lie within the minimum and maximum |
-| `std_dev` | NUMERIC(20,6) | — | NN, CK ≥ 0 | Standard deviation of the metric |
-
-**Additional constraint:** `UNIQUE (analysis_id, metric_name)` prevents duplicate statistical summaries for the same metric within one analysis.
-
-### 4.5 `eda_correlations`
-
-**Description:** Stores calculated correlation coefficients between pairs of numerical metrics.
-
-| Column | Data Type | Key | Constraints | Description / Data Quality |
-|---|---|---|---|---|
-| `id` | UUID | PK | NN, DEFAULT `gen_random_uuid()` | Unique correlation record identifier |
-| `analysis_id` | UUID | FK → `analyses.id` | NN | References the associated analysis |
-| `metric_x` | VARCHAR(255) | — | NN, CK non-empty | First metric name |
-| `metric_y` | VARCHAR(255) | — | NN, CK non-empty | Second metric name |
-| `correlation_value` | NUMERIC(10,8) | — | NN, CK between -1 and 1 | Calculated correlation coefficient |
-| `pair_count` | INTEGER | — | NN, CK ≥ 2 | Number of valid paired observations used |
-
-**Additional constraints:** `metric_x < metric_y` enforces a consistent ordering of metric pairs. `UNIQUE (analysis_id, metric_x, metric_y)` prevents duplicate correlation records for the same pair.
-
-### 4.6 `eda_distribution_bins`
-
-**Description:** Stores histogram bins used to visualise numerical data distributions.
-
-| Column | Data Type | Key | Constraints | Description / Data Quality |
-|---|---|---|---|---|
-| `id` | UUID | PK | NN, DEFAULT `gen_random_uuid()` | Unique distribution bin identifier |
-| `analysis_id` | UUID | FK → `analyses.id` | NN | References the associated analysis |
-| `metric_name` | VARCHAR(255) | — | NN, CK non-empty after trimming | Name of the analysed metric |
-| `bin_index` | INTEGER | — | NN, CK ≥ 0 | Position of the histogram bin |
-| `bin_start` | NUMERIC(20,6) | — | NN, CK | Lower boundary of the bin |
-| `bin_end` | NUMERIC(20,6) | — | NN, CK | Upper boundary; must be greater than `bin_start` |
-| `frequency` | INTEGER | — | NN, CK ≥ 0 | Number of observations in the bin |
-
-**Additional constraint:** `UNIQUE (analysis_id, metric_name, bin_index)` prevents duplicate bin positions for the same metric and analysis.
-
-## 5. Sales Forecasting
-
-### 5.1 `forecasts`
-
-**Description:** Stores sales forecasting metadata and prediction error metrics.
-
-| Column | Data Type | Key | Constraints | Description / Data Quality |
-|---|---|---|---|---|
-| `id` | UUID | PK | NN, DEFAULT `gen_random_uuid()` | Unique forecast identifier |
-| `analysis_id` | UUID | FK → `analyses.id` | NN, UQ | References the associated analysis; at most one forecast per analysis |
-| `train_count` | INTEGER | — | NN, CK ≥ 2 | Number of training observations |
-| `test_count` | INTEGER | — | NN, CK ≥ 1 | Number of testing observations |
-| `model_mae` | NUMERIC(20,6) | — | NN, CK ≥ 0 | Mean Absolute Error of the forecasting model |
-| `baseline_mae` | NUMERIC(20,6) | — | NN, CK ≥ 0 | Mean Absolute Error of the baseline forecast |
-
-### 5.2 `forecast_points`
-
-**Description:** Stores individual predicted revenue values produced by a forecast.
-
-| Column | Data Type | Key | Constraints | Description / Data Quality |
-|---|---|---|---|---|
-| `id` | UUID | PK | NN, DEFAULT `gen_random_uuid()` | Unique forecast point identifier |
-| `forecast_id` | UUID | FK → `forecasts.id` | NN | References the associated forecast |
-| `forecast_date` | DATE | — | NN | Date for which revenue is predicted |
-| `predicted_revenue` | NUMERIC(18,2) | — | NN, CK ≥ 0 | Predicted sales revenue for the specified date |
-
-**Additional constraint:** `UNIQUE (forecast_id, forecast_date)` prevents duplicate prediction dates within one forecast.
-
-## 6. Customer Segmentation
-
-### 6.1 `segmentations`
-
-**Description:** Stores the overall results and evaluation metrics of customer segmentation.
-
-| Column | Data Type | Key | Constraints | Description / Data Quality |
-|---|---|---|---|---|
-| `id` | UUID | PK | NN, DEFAULT `gen_random_uuid()` | Unique segmentation identifier |
-| `analysis_id` | UUID | FK → `analyses.id` | NN, UQ | References the associated analysis; at most one segmentation per analysis |
-| `cluster_count` | INTEGER | — | NN, CK ≥ 2 | Number of customer clusters |
-| `customers_analyzed` | INTEGER | — | NN, CK ≥ `cluster_count` | Total number of customers included in segmentation |
-| `silhouette_score` | NUMERIC(10,8) | — | Nullable, CK between -1 and 1 when present | Clustering quality indicator; NULL when unavailable |
-
-### 6.2 `segment_profiles`
-
-**Description:** Stores aggregated characteristics of each customer segment based on Recency, Frequency, and Monetary (RFM) metrics.
-
-| Column | Data Type | Key | Constraints | Description / Data Quality |
-|---|---|---|---|---|
-| `id` | UUID | PK | NN, DEFAULT `gen_random_uuid()` | Unique segment profile identifier |
-| `segmentation_id` | UUID | FK → `segmentations.id` | NN | References the associated segmentation |
-| `cluster_label` | INTEGER | — | NN, CK ≥ 0 | Numerical identifier assigned to the cluster |
-| `customer_count` | INTEGER | — | NN, CK ≥ 1 | Number of customers assigned to the cluster |
-| `avg_recency` | NUMERIC(12,2) | — | NN, CK ≥ 0 | Average recency value of customers in the cluster |
-| `avg_frequency` | NUMERIC(12,2) | — | NN, CK ≥ 1 | Average purchase frequency |
-| `avg_monetary` | NUMERIC(18,2) | — | NN, CK ≥ 0 | Average monetary value of customer purchases |
-
-**Additional constraint:** `UNIQUE (segmentation_id, cluster_label)` prevents duplicate cluster labels within one segmentation.
-
-## 7. General Data Quality Expectations
-
-The database enforces data integrity through primary keys, foreign keys, uniqueness constraints, non-null requirements, and value checks.
-
-The following expectations apply to the stored data:
-
-- **Identifiers and references:** Each record must have a unique primary key, and foreign keys must reference existing parent records.
-- **Numeric values:** Counts, revenue values, error metrics, and other numerical results must satisfy their defined database constraints.
-- **Dates and timestamps:** Date fields must contain valid PostgreSQL dates. Dataset date ranges must satisfy the defined chronological constraints.
-- **Analytical results:** Calculated statistics, forecasting results, and segmentation metrics must be based on validated and prepared input data.
-- **Missing information:** Nullable fields are used where a value may legitimately be unavailable, such as `total_customers`, dataset dates, or `silhouette_score`.
-- **User information:** Email addresses are expected to be validated by the application, and passwords must be stored using secure password hashing.
-
-The application is responsible for validating and preparing source CSV data before calculations. Database constraints provide an additional level of protection against invalid or inconsistent stored results.
+`UNIQUE (analysis_id, category_name)` and `UNIQUE (analysis_id, position)`.
+
+#### `eda_summary_stats`
+
+Defines descriptive statistics for a numeric metric. This relational table contains demonstration records. The current [EDA persistence service](../../src/services/history/edaPersistence.service.js) does not populate it during normal analysis execution.
+
+| Column          | PostgreSQL Type | Constraints                                       |
+| --------------- | --------------- | ------------------------------------------------- |
+| `id`            | `UUID`          | PK, NOT NULL, DEFAULT `gen_random_uuid()`         |
+| `analysis_id`   | `UUID`          | NOT NULL, FK → `analyses(id)`                     |
+| `metric_name`   | `VARCHAR(255)`  | NOT NULL, CHECK nonempty after trimming spaces    |
+| `valid_count`   | `INTEGER`       | NOT NULL, CHECK ≥ 1                               |
+| `missing_count` | `INTEGER`       | NOT NULL, CHECK ≥ 0                               |
+| `min_value`     | `NUMERIC(20,6)` | NOT NULL, CHECK ≤ `max_value`                     |
+| `max_value`     | `NUMERIC(20,6)` | NOT NULL                                          |
+| `mean_value`    | `NUMERIC(20,6)` | NOT NULL, CHECK within [`min_value`, `max_value`] |
+| `median_value`  | `NUMERIC(20,6)` | NOT NULL, CHECK within [`min_value`, `max_value`] |
+| `std_dev`       | `NUMERIC(20,6)` | NOT NULL, CHECK ≥ 0                               |
+
+`UNIQUE (analysis_id, metric_name)`.
+
+#### `eda_correlations`
+
+Represents the correlation and observation count for a pair of metrics.
+
+| Column              | PostgreSQL Type | Constraints                                                           |
+| ------------------- | --------------- | --------------------------------------------------------------------- |
+| `id`                | `UUID`          | PK, NOT NULL, DEFAULT `gen_random_uuid()`                             |
+| `analysis_id`       | `UUID`          | NOT NULL, FK → `analyses(id)`                                         |
+| `metric_x`          | `VARCHAR(255)`  | NOT NULL, CHECK nonempty after trimming spaces, `metric_x < metric_y` |
+| `metric_y`          | `VARCHAR(255)`  | NOT NULL, CHECK nonempty after trimming spaces                        |
+| `correlation_value` | `NUMERIC(10,8)` | NOT NULL, CHECK within [−1, 1]                                        |
+| `pair_count`        | `INTEGER`       | NOT NULL, CHECK ≥ 2                                                   |
+
+`UNIQUE (analysis_id, metric_x, metric_y)`.
+The table is part of the database schema but is not populated by the current EDA persistence service.
+
+#### `eda_distribution_bins`
+
+Describes a histogram interval and its observation count.
+
+| Column        | PostgreSQL Type | Constraints                                    |
+| ------------- | --------------- | ---------------------------------------------- |
+| `id`          | `UUID`          | PK, NOT NULL, DEFAULT `gen_random_uuid()`      |
+| `analysis_id` | `UUID`          | NOT NULL, FK → `analyses(id)`                  |
+| `metric_name` | `VARCHAR(255)`  | NOT NULL, CHECK nonempty after trimming spaces |
+| `bin_index`   | `INTEGER`       | NOT NULL, CHECK ≥ 0                            |
+| `bin_start`   | `NUMERIC`       | NOT NULL, CHECK finite, ≤ `bin_end`            |
+| `bin_end`     | `NUMERIC`       | NOT NULL, CHECK finite                         |
+| `frequency`   | `INTEGER`       | NOT NULL, CHECK ≥ 0                            |
+| `range_label` | `TEXT`          | NULL                                           |
+| `axis_label`  | `TEXT`          | NULL                                           |
+
+`UNIQUE (analysis_id, metric_name, bin_index)`.
+
+### Sales Forecasting
+
+#### `forecasts`
+
+Summarizes forecast sample sizes, model performance and evaluation details.
+
+| Column             | PostgreSQL Type | Constraints                                                                                                                                                      |
+| ------------------ | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`               | `UUID`          | PK, NOT NULL, DEFAULT `gen_random_uuid()`                                                                                                                        |
+| `analysis_id`      | `UUID`          | NOT NULL, FK → `analyses(id)`, UNIQUE                                                                                                                            |
+| `train_count`      | `INTEGER`       | NOT NULL, CHECK ≥ 2                                                                                                                                              |
+| `test_count`       | `INTEGER`       | NOT NULL, CHECK ≥ 1                                                                                                                                              |
+| `model_mae`        | `NUMERIC`       | NULL, CHECK finite, ≥ 0                                                                                                                                          |
+| `baseline_mae`     | `NUMERIC`       | NULL, CHECK finite, ≥ 0                                                                                                                                          |
+| `validation_count` | `INTEGER`       | NULL, CHECK ≥ 1                                                                                                                                                  |
+| `horizon`          | `INTEGER`       | NULL, CHECK ≥ 1                                                                                                                                                  |
+| `forecast_details` | `JSONB`         | NULL, CHECK requires `validation_count` and `horizon`, object with data quality, evaluation, model, explainability and metrics, one explanation per horizon step |
+
+#### `forecast_points`
+
+Records model and baseline revenue estimates by forecast date.
+
+| Column              | PostgreSQL Type | Constraints                                                     |
+| ------------------- | --------------- | --------------------------------------------------------------- |
+| `id`                | `UUID`          | PK, NOT NULL, DEFAULT `gen_random_uuid()`                       |
+| `forecast_id`       | `UUID`          | NOT NULL, FK → `forecasts(id)`                                  |
+| `forecast_date`     | `DATE`          | NOT NULL                                                        |
+| `predicted_revenue` | `NUMERIC`       | NULL, CHECK finite, at least one revenue value required per row |
+| `baseline_revenue`  | `NUMERIC`       | NULL, CHECK finite                                              |
+
+`UNIQUE (forecast_id, forecast_date)`.
+
+### Customer Segmentation
+
+#### `segmentations`
+
+Describes a clustering run and its evaluation results.
+
+| Column                 | PostgreSQL Type | Constraints                                                                                                                                                                                            |
+| ---------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `id`                   | `UUID`          | PK, NOT NULL, DEFAULT `gen_random_uuid()`                                                                                                                                                              |
+| `analysis_id`          | `UUID`          | NOT NULL, FK → `analyses(id)`, UNIQUE                                                                                                                                                                  |
+| `cluster_count`        | `INTEGER`       | NOT NULL, CHECK ≥ 2, ≤ 5 when `mode` is set                                                                                                                                                            |
+| `customers_analyzed`   | `INTEGER`       | NOT NULL, CHECK ≥ `cluster_count`                                                                                                                                                                      |
+| `silhouette_score`     | `NUMERIC`       | NULL, CHECK within [−1, 1]                                                                                                                                                                             |
+| `mode`                 | `TEXT`          | NULL, CHECK `auto` or `manual`                                                                                                                                                                         |
+| `inertia`              | `NUMERIC`       | NULL, CHECK finite, ≥ 0                                                                                                                                                                                |
+| `iterations`           | `INTEGER`       | NULL, CHECK ≥ 0                                                                                                                                                                                        |
+| `converged`            | `BOOLEAN`       | NULL                                                                                                                                                                                                   |
+| `segmentation_details` | `JSONB`         | NULL, CHECK requires `mode`, object with settings, ordered RFM features, statistics, one numeric triple per cluster, quality and metrics. Evaluations are an array in `auto` and JSON null in `manual` |
+
+#### `segment_profiles`
+
+Summarizes cluster size and recency, frequency and monetary value (RFM) statistics.
+
+| Column               | PostgreSQL Type | Constraints                               |
+| -------------------- | --------------- | ----------------------------------------- |
+| `id`                 | `UUID`          | PK, NOT NULL, DEFAULT `gen_random_uuid()` |
+| `segmentation_id`    | `UUID`          | NOT NULL, FK → `segmentations(id)`        |
+| `cluster_label`      | `INTEGER`       | NOT NULL, CHECK ≥ 0                       |
+| `customer_count`     | `INTEGER`       | NOT NULL, CHECK ≥ 1                       |
+| `avg_recency`        | `NUMERIC`       | NOT NULL, CHECK finite, ≥ 0               |
+| `avg_frequency`      | `NUMERIC`       | NOT NULL, CHECK finite, ≥ 1               |
+| `avg_monetary`       | `NUMERIC`       | NOT NULL, CHECK finite, ≥ 0               |
+| `percentage`         | `NUMERIC`       | NULL, CHECK within (0, 100]               |
+| `total_monetary`     | `NUMERIC`       | NULL, CHECK finite, > 0                   |
+| `label`              | `TEXT`          | NULL                                      |
+| `description`        | `TEXT`          | NULL                                      |
+| `relative_recency`   | `TEXT`          | NULL, CHECK `low`, `average` or `high`    |
+| `relative_frequency` | `TEXT`          | NULL, CHECK `low`, `average` or `high`    |
+| `relative_monetary`  | `TEXT`          | NULL, CHECK `low`, `average` or `high`    |
+
+`UNIQUE (segmentation_id, cluster_label)`.
+
+#### `segment_customers`
+
+Links a pseudonymous customer and their RFM values to a cluster.
+
+| Column            | PostgreSQL Type | Constraints                                         |
+| ----------------- | --------------- | --------------------------------------------------- |
+| `id`              | `UUID`          | PK, NOT NULL, DEFAULT `gen_random_uuid()`           |
+| `segmentation_id` | `UUID`          | NOT NULL, FK → `segmentations(id)`                  |
+| `customer_ref`    | `TEXT`          | NOT NULL, CHECK contains a non-whitespace character |
+| `recency`         | `INTEGER`       | NOT NULL, CHECK ≥ 0                                 |
+| `frequency`       | `INTEGER`       | NOT NULL, CHECK ≥ 1                                 |
+| `monetary`        | `NUMERIC`       | NOT NULL, CHECK finite, > 0                         |
+| `cluster_label`   | `INTEGER`       | NOT NULL, CHECK ≥ 0                                 |
+| `position`        | `INTEGER`       | NOT NULL, CHECK ≥ 0                                 |
+
+`UNIQUE (segmentation_id, position)` and `UNIQUE (segmentation_id, customer_ref)`. Composite FK `segment_customers(segmentation_id, cluster_label)` → `segment_profiles(segmentation_id, cluster_label)` is `DEFERRABLE INITIALLY DEFERRED`, checked at commit by default.
+
+## 3. Data Quality Expectations
+
+- PostgreSQL enforces referential integrity. Single-column FKs cascade updates and deletes. The composite profile FK uses `NO ACTION` for both.
+- Primary and unique keys prevent duplicate identifiers and duplicate result combinations. NULL session keys and category positions may repeat.
+- Database checks enforce numeric bounds and require dataset dates to be absent together or ordered from earliest to latest.
+- PostgreSQL checks JSONB keys, value types and selected array lengths against the corresponding result structure.
+- Persistence services use transactions to commit related writes together or roll them back on failure.
+- The application hashes passwords with Argon2id and replaces customer identifiers with numbered references before persistence.
+- PostgreSQL checks fingerprint length. The application compares SHA-256 fingerprints before reusing an analysis session.
+- The application excludes original CSV files from database writes.

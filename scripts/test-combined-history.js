@@ -397,6 +397,47 @@ async function main() {
 
     console.log("Forecast replacement rollback test passed!");
 
+    // Force a database error only after verifying that the DELETE took effect.
+    const pointFilter = { forecast_id: originalForecast.id };
+    assert.ok(originalPoints.length > 0);
+    await assert.rejects(
+        sequelize.transaction(async (transaction) => {
+            const deleted = await ForecastPoint.destroy({
+                where: pointFilter,
+                transaction
+            });
+            assert.equal(deleted, originalPoints.length);
+            assert.equal(
+                await ForecastPoint.count({ where: pointFilter, transaction }),
+                0
+            );
+
+            // Bypass model validation so PostgreSQL enforces train_count >= 2.
+            await sequelize.query(
+                "UPDATE forecasts SET train_count = 1 WHERE id = $1",
+                { bind: [originalForecast.id], transaction }
+            );
+        }),
+        (error) =>
+            error.parent?.code === "23514" &&
+            error.parent.constraint === "forecasts_values_check"
+    );
+
+    // The managed transaction has rolled back. Read the persisted rows again.
+    const restoredForecast = await Forecast.findOne({
+        where: { analysis_id: analysisId }
+    });
+    const restoredPoints = await ForecastPoint.findAll({
+        where: pointFilter,
+        order: [["forecast_date", "ASC"]]
+    });
+    assert.deepEqual(restoredForecast?.toJSON(), originalForecast.toJSON());
+    assert.deepEqual(
+        restoredPoints.map((point) => point.toJSON()),
+        originalPoints.map((point) => point.toJSON())
+    );
+    console.log("PostgreSQL constraint rollback test passed!");
+
     console.log("Combined history test passed!");
 }
 
